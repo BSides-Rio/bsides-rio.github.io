@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/images/favicon.ico" />
+    <link rel="stylesheet" href="/css/rio.css?v=35" />
+    <link rel="stylesheet" href="/css/motion.css?v=2" />
+    <script>
+      (() => {
+        const clock = new Intl.DateTimeFormat('pt-BR', {
+          timeZone: 'America/Sao_Paulo',
+          hour: '2-digit',
+          minute: '2-digit',
+          hourCycle: 'h23',
+        });
+
+        const key = 'bsides-rio-theme';
+        let theme = 'auto';
+        try {
+          const saved = localStorage.getItem(key);
+          if (saved === 'day' || saved === 'night') theme = saved;
+        } catch {
+          /* Storage may be disabled. */
+        }
+
+        const hour = Number(clock.format(new Date()).slice(0, 2));
+        document.documentElement.dataset.sky =
+          theme === 'auto' ? (hour >= 6 && hour < 18 ? 'day' : 'night') : theme;
+      })();
+    </script>
+    %sveltekit.head%
+  </head>
+  <body>
+    <div style="display: contents">%sveltekit.body%</div>
+  </body>
+</html>
