@@ -60,7 +60,9 @@ describe('Markdown content', () => {
       if (link.url.startsWith('/')) expect(existsSync('static' + link.url)).toBe(true);
       else expect(new URL(link.url).protocol).toBe('https:');
     }
-    if (page.permalink !== '/') {
+    if (page.art === 'contact') {
+      for (const format of ['webp', 'avif']) expect(existsSync('static/images/gato.' + format)).toBe(true);
+    } else if (page.permalink !== '/') {
       for (const mode of ['day', 'night'])
         expect(existsSync('static/images/2027/' + page.art + '-' + mode + '.webp')).toBe(true);
     }

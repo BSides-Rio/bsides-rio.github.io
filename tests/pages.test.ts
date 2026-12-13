@@ -32,7 +32,7 @@ it('returns 404 for an unknown page', () => {
 it.each([
   ['schedule.html', '.seconds', 2],
   ['speakers.html', '.glint', 2],
-  ['contato.html', '.lid', 1],
+  ['contato.html', '.art-contact .keys', 1],
   ['codigo-de-conduta.html', '.relay', 0],
 ] as const)('renders %s from Markdown', async (slug, detail, count) => {
   const params = { slug };
@@ -42,6 +42,12 @@ it.each([
   expect(target.querySelector('h1')?.textContent).toBe(data.title);
   expect(target.querySelector(detail)).not.toBeNull();
   expect(target.querySelectorAll('.section-links a')).toHaveLength(count);
+  if (slug === 'contato.html') {
+    expect(target.querySelector('.art-contact img')?.getAttribute('src')).toBe('/images/gato.webp');
+    expect(target.querySelectorAll('.art-contact .eyelid')).toHaveLength(2);
+    expect(target.querySelector('.art-contact .collar')).not.toBeNull();
+    expect(target.querySelector('a[href="mailto:contato@bsides.rio.br"]')).not.toBeNull();
+  }
   if (slug === 'schedule.html') expect(target.querySelector('.headlamp, .breeze')).toBeNull();
   if (slug === 'codigo-de-conduta.html') {
     expect(target.querySelectorAll('article li').length).toBeGreaterThan(40);

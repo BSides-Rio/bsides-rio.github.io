@@ -156,6 +156,7 @@ it('resets stale taps and opens the pigeon secret only after three quick taps', 
   component = mount(Home, { target, props: { data: load(), params: {}, form: null } });
   flushSync();
   const button = target.querySelector<HTMLButtonElement>('#mascot')!;
+  expect(button.querySelector('img')?.getAttribute('src')).toBe('/images/pigeon.webp');
   const dialog = target.querySelector<HTMLDialogElement>('#secret')!;
   dialog.showModal = vi.fn();
   button.click();

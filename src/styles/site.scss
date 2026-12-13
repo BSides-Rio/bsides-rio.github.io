@@ -675,11 +675,11 @@ h1,
   position: relative;
   grid-area: 1/2;
   aspect-ratio: 1;
-  background: var(--night) center/cover;
+  background: var(--night, none) center/cover;
   clip-path: polygon(7% 0, 100% 0, 100% 93%, 93% 100%, 0 100%, 0 7%);
 }
 [data-sky='day'] .section-art {
-  background-image: var(--day);
+  background-image: var(--day, none);
 }
 .section-copy h1 {
   font-size: min(6.6vw, 106px);

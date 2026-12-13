@@ -45,23 +45,9 @@
   .glint {
     animation: sweep 8.6s ease-in-out -1s infinite;
   }
-  .status-light,
-  .meter rect {
+  .status-light {
     filter: drop-shadow(0 0 5px #fe3010);
     animation: indicator 3.3s ease-in-out infinite;
-  }
-  .meter rect {
-    filter: drop-shadow(0 0 3px #bfff02);
-    animation-duration: 1.8s;
-  }
-  .meter rect:nth-child(2) {
-    animation-delay: -0.22s;
-  }
-  .meter rect:nth-child(3) {
-    animation-delay: -0.4s;
-  }
-  .meter rect:nth-child(4) {
-    animation-delay: -0.6s;
   }
   .lid,
   .lash {
@@ -207,26 +193,8 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .dial-glint {
-    animation: chrome 7s ease-in-out infinite;
-  }
   .character .glint {
     animation-delay: -0.5s;
     animation-duration: 11s;
-  }
-}
-@keyframes chrome {
-  0%,
-  26% {
-    transform: rotate(145deg);
-    opacity: 0;
-  }
-  33% {
-    opacity: 0.94;
-  }
-  42%,
-  100% {
-    transform: rotate(310deg);
-    opacity: 0;
   }
 }

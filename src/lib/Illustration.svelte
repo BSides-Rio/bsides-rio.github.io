@@ -23,32 +23,6 @@
       <path class="glint" fill="#fffde2" d="M122 148h19l-30 89H92ZM149 148h5l-30 89h-5Z" />
     </g>
     <circle class="status-light" cx="455" cy="218" r="8" fill="white" />
-  {:else if art === 'contact'}
-    <g transform="rotate(13 280 192)">
-      <path class="lid" fill="#100d11" d="M248 194Q269 155 315 192Q288 225 248 194Z" />
-      <path class="lash" d="M250 194Q282 203 311 191" />
-    </g>
-    <g transform="rotate(-26 378 173)">
-      <path class="lid" fill="#100d11" d="M352 177Q370 136 403 172Q384 211 352 177Z" />
-      <path class="lash" d="M354 177Q376 186 400 172" />
-    </g>
-    <circle class="status-light" cx="63" cy="109" r="5" fill="#fffbdd" />
-    <g transform="translate(305 527)">
-      <circle
-        class="dial-glint"
-        r="46"
-        stroke="#fffde2"
-        stroke-width="4"
-        stroke-dasharray="22 267"
-        fill="none"
-      />
-    </g>
-    <g class="meter" fill="#ebff64">
-      <rect x="495" y="467" width="30" height="6" rx="3" />
-      <rect x="495" y="481" width="35" height="6" rx="3" />
-      <rect x="495" y="494" width="35" height="6" rx="3" />
-      <rect x="495" y="507" width="33" height="6" rx="3" />
-    </g>
   {:else if art === 'conduct'}
     <g fill="none" stroke-linecap="round">
       <path class="conduit" pathLength="100" d="M151 485Q171 478 161 449T183 395" />

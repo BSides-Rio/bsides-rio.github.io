@@ -1,5 +1,6 @@
 <script lang="ts">
   import ui from '../../../content/ui.json';
+  import ContactCat from '#lib/ContactCat.svelte';
   import Breeze from '#lib/Breeze.svelte';
   import Illustration from '#lib/Illustration.svelte';
   import type { PageProps } from './$types';
@@ -10,15 +11,21 @@
 <svelte:head><title>{data.title} | BSidesRJ</title></svelte:head>
 <main>
   <section class="section-cover">
-    <div
-      class="section-art art-{data.art}"
-      aria-hidden="true"
-      style:--day={"url('/images/2027/" + data.art + "-day.webp')"}
-      style:--night={"url('/images/2027/" + data.art + "-night.webp')"}
-    >
-      <Illustration art={data.art} />
-      {#if data.art === 'contact' || data.art === 'conduct'}<Breeze />{/if}
-    </div>
+    {#if data.art === 'contact'}
+      <div class="section-art art-contact" aria-hidden="true">
+        <ContactCat />
+      </div>
+    {:else}
+      <div
+        class="section-art art-{data.art}"
+        aria-hidden="true"
+        style:--day={"url('/images/2027/" + data.art + "-day.webp')"}
+        style:--night={"url('/images/2027/" + data.art + "-night.webp')"}
+      >
+        <Illustration art={data.art} />
+        {#if data.art === 'conduct'}<Breeze />{/if}
+      </div>
+    {/if}
     <div class="section-copy">
       <p class="label">BSides Rio // {ui.date.split('-').reverse().join('.')}</p>
       <h1>{data.title}</h1>
