@@ -2,6 +2,9 @@
   "name": "bsides-rio",
   "private": true,
   "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
@@ -11,7 +14,7 @@
   "devDependencies": {
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.2",
-    "@sveltejs/vite-plugin-svelte": "^6.2.4",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "prettier": "^3.10.2",
     "prettier-plugin-svelte": "^4.2.0",
     "svelte": "^5.61.0",

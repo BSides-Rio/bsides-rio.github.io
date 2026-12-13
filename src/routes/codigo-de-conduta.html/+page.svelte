@@ -1,5 +1,5 @@
 <script>
-  import Section from '$lib/Section.svelte';
+  import Section from '#lib/Section.svelte';
 </script>
 
 <svelte:head><link rel="stylesheet" href="/css/utilities.css" /></svelte:head>

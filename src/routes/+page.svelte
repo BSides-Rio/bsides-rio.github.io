@@ -1,7 +1,7 @@
 <script>
   import { onDestroy } from 'svelte';
-  import Countdown from '$lib/Countdown.svelte';
-  import Rio from '$lib/Rio.svelte';
+  import Countdown from '#lib/Countdown.svelte';
+  import Rio from '#lib/Rio.svelte';
   let taps = $state(0);
   let secret, timer;
   function tap() {

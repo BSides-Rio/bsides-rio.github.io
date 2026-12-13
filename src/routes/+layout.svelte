@@ -1,8 +1,8 @@
 <script>
   import { page } from '$app/state';
   import { afterNavigate, onNavigate } from '$app/navigation';
-  import Header from '$lib/Header.svelte';
-  import Theme from '$lib/Theme.svelte';
+  import Header from '#lib/Header.svelte';
+  import Theme from '#lib/Theme.svelte';
 
   let { children } = $props();
   let header;
