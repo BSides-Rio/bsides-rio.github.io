@@ -10,10 +10,6 @@
   .details {
     opacity: 1;
   }
-  .seconds {
-    transform-origin: 0 0;
-    animation: tick 60s steps(60, end) -37s infinite;
-  }
   .art-speakers::before,
   .art-speakers::after {
     content: '';
@@ -81,11 +77,6 @@
   }
   .relay.return {
     animation-delay: 1.52s;
-  }
-}
-@keyframes tick {
-  to {
-    transform: rotate(360deg);
   }
 }
 @keyframes inhale {

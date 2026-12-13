@@ -21,3 +21,9 @@ Push to `main` to publish through GitHub Actions. Keep the Pages source set to G
 Run `npm test` for the Vitest suite or `npm run coverage` for a report in `coverage/index.html`. Tests exercise the Markdown renderer, routes, archive links, countdown, menu, theme, parallax and pigeon interaction.
 
 The deployment workflow checks types and runs the suite before building. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 85% for lines, statements and functions, and 70% for branches.
+
+## Unlisted game
+
+Each production build generates one new UUID v4 path. Publishing the fresh static artifact replaces the previous path. Reusing an existing artifact retains its UUID. The game has a noindex directive and no public navigation link. A shared URL still works for anyone until the next deployment.
+
+Run `npm run game:url` after a local build. Use `npm run game:url -- --published` with GitHub CLI and tar to read the URL from the latest successful Pages artifact while GitHub retains it. The command downloads the artifact temporarily. Save the link before the artifact expires.

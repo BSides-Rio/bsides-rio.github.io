@@ -3,15 +3,7 @@
 </script>
 
 <svg class="details" viewBox="0 0 623 623" aria-hidden="true" focusable="false">
-  {#if art === 'schedule'}
-    <g transform="translate(313 273) scale(1 .91)">
-      <g class="seconds">
-        <path d="M0 15V-104" stroke="#72140b" stroke-width="4" />
-        <path d="M0 15V-104" stroke="#ff3918" stroke-width="2" />
-      </g>
-      <circle r="5" fill="#f21c12" stroke="#211715" stroke-width="2" />
-    </g>
-  {:else if art === 'speakers'}
+  {#if art === 'speakers'}
     <defs>
       <clipPath id="lenses">
         <path

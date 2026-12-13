@@ -1,5 +1,6 @@
 <script lang="ts">
   import ui from '../../../content/ui.json';
+  import StationClock from '#lib/StationClock.svelte';
   import ContactCat from '#lib/ContactCat.svelte';
   import Breeze from '#lib/Breeze.svelte';
   import Illustration from '#lib/Illustration.svelte';
@@ -18,11 +19,15 @@
     {:else}
       <div
         class="section-art art-{data.art}"
-        aria-hidden="true"
+        aria-hidden={data.art !== 'schedule'}
         style:--day={"url('/images/2027/" + data.art + "-day.webp')"}
         style:--night={"url('/images/2027/" + data.art + "-night.webp')"}
       >
-        <Illustration art={data.art} />
+        {#if data.art === 'schedule'}
+          <StationClock />
+        {:else}
+          <Illustration art={data.art} />
+        {/if}
         {#if data.art === 'conduct'}<Breeze />{/if}
       </div>
     {/if}
