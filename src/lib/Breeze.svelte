@@ -9,7 +9,7 @@
   {/each}
 </div>
 
-<style>
+<style lang="scss">
   .breeze {
     display: none;
   }

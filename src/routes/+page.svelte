@@ -1,9 +1,11 @@
-<script>
+<script lang="ts">
   import { onDestroy } from 'svelte';
   import Countdown from '#lib/Countdown.svelte';
   import Rio from '#lib/Rio.svelte';
+  import type { PageProps } from './$types';
+  let { data }: PageProps = $props();
   let taps = $state(0);
-  let secret, timer;
+  let secret: HTMLDialogElement, timer: ReturnType<typeof setTimeout>;
   function tap() {
     clearTimeout(timer);
     if (++taps === 3) {
@@ -15,16 +17,16 @@
   onDestroy(() => clearTimeout(timer));
 </script>
 
-<svelte:head><title>BSides Rio de Janeiro 2027 | BSidesRJ</title></svelte:head>
+<svelte:head><title>{data.title}</title></svelte:head>
 
 <main>
   <section class="hero">
     <div class="poster">
       <Rio />
       <div class="title">
-        <p class="label">Conferência de segurança da informação</p>
+        <p class="label">{data.tagline}</p>
         <h1>BSides <span>Rio</span> <i>2027</i></h1>
-        <p class="slogan">Hackinagem gera hackinagem</p>
+        <p class="slogan">{data.slogan}</p>
       </div>
     </div>
     <Countdown />
@@ -34,64 +36,59 @@
       type="button"
       id="mascot"
       data-taps={taps}
+      data-hint={taps === 1 ? data.firstTap : data.secondTap}
       onclick={tap}
-      aria-label="Gato hacker. Ative três vezes para descobrir o segredo."
+      aria-label={data.secretHint}
       aria-haspopup="dialog"
     >
-      <picture>
-        <source
-          type="image/avif"
-          media="(min-resolution: 2dppx) and (min-width: 430px)"
-          srcset="/images/gato.avif"
-        />
-        <img
-          src="/images/gato.webp"
-          alt="Gato preto de olhos verdes no teclado de um computador"
-          width="580"
-          height="580"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-      <svg class="activity" viewBox="0 0 580 580" aria-hidden="true" focusable="false">
-        <g transform="translate(281 226) rotate(31)">
-          <path class="eyelid" d="M-2 -1Q21 -4 46 -1C44 21 13 30 -2 -1Z" />
+      <img
+        src="/images/pigeon.webp"
+        srcset="/images/pigeon-mobile.webp 512w, /images/pigeon.webp 960w"
+        sizes="(max-width: 740px) 58vw, (min-width: 1500px) 480px, 32vw"
+        alt={data.mascot}
+        width="960"
+        height="960"
+        loading="lazy"
+        decoding="async"
+      />
+      <svg class="activity" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
+        <g transform="translate(784 189) rotate(25)">
+          <path class="eyelid" d="M-3 -3H68Q61 31 26 28Q5 25 -3 -3Z" fill="#161116" />
         </g>
-        <g transform="translate(349 260) rotate(-43)">
-          <path class="eyelid" d="M-1 0Q13 -3 32 -2Q15 19 -1 0Z" />
+        <g class="lens" fill="#fff5cc">
+          <circle cx="928" cy="214" r="12" />
+          <path d="M835 214l93 -4 93 4 -93 4Z" />
         </g>
-        <g class="keys">
-          <path d="M179 427l10 -4h20l-10 4Z" />
-          <path d="M308 408l10 -4h12l-10 4Z" />
-          <path d="M251 429l9 -4h17l-9 4Z" />
-          <path d="M334 401l10 -4h11l-10 4Z" />
+        <g transform="rotate(-0.6 608 1035)">
+          <rect x="480" y="999" width="253" height="69" rx="4" fill="#0b0e00" />
+          {#each [2, 5, 4, 5, 7, 8, 5, 2, 4, 5, 8, 4] as level, i}
+            <path
+              class="bar"
+              style:animation-delay={-i * 0.19 + 's'}
+              d={'M' + (492 + i * 21) + ' 1065v-' + level * 8}
+            />
+          {/each}
         </g>
-        <path class="collar" d="M150 254l18 19" />
       </svg>
     </button>
     <dialog id="secret" bind:this={secret} aria-labelledby="secret-title">
       <p class="label">BSides Rio // 0x07EB</p>
-      <h2 id="secret-title">Acesso miautorizado</h2>
-      <pre aria-hidden="true"> /\_/\
-( o.o )
- &gt; ^ &lt;</pre>
-      <p>Você achou a flag do gato!</p>
+      <h2 id="secret-title">{data.secretTitle}</h2>
+      <p>{data.secretText}</p>
       <code>{'BSIDESRJ{h4ck1n4g3m_g3r4_h4ck1n4g3m}'}</code>
-      <form method="dialog"><button class="follow">Voltar ao Rio ↵</button></form>
+      <form method="dialog"><button class="follow">{data.secretClose}</button></form>
     </dialog>
     <div>
       <p class="label">BSides Rio // 2027</p>
-      <h2>Fique por dentro</h2>
-      <p>
-        Onde vai ser? Quando abrem as inscrições? Acompanhe o anúncio do local, a chamada de trabalhos e a
-        programação no Instagram da BSides Rio.
-      </p>
-      <a class="follow" href="https://www.instagram.com/bsidesrj/">Seguir @bsidesrj ↗</a>
+      {@html data.html}
+      {#each data.links ?? [] as link}
+        <a class="follow" href={link.url}>{link.label}</a>
+      {/each}
     </div>
   </section>
 </main>
 
-<style>
+<style lang="scss">
   .activity {
     display: none;
     position: absolute;
@@ -105,72 +102,61 @@
       display: block;
     }
     .eyelid {
-      fill: #100c10;
       transform-box: fill-box;
       transform-origin: top;
-      animation: close-eyes 6.5s ease-in-out infinite;
+      animation: blink-eye 6.5s ease-in-out infinite;
     }
-    .keys path {
-      fill: #ffffdc;
-      filter: drop-shadow(0 0 5px #dcff00);
-      animation: keystroke 2.3s ease-out infinite;
+    .lens {
+      filter: drop-shadow(0 0 12px red);
+      animation: flash 4.8s ease-in-out infinite;
     }
-    .keys path:nth-child(2) {
-      animation-delay: -0.85s;
+    .bar {
+      stroke: #def200;
+      stroke-width: 15;
+      stroke-dasharray: 6 2;
+      transform-box: fill-box;
+      transform-origin: bottom;
+      animation: signal 1.7s steps(4) infinite alternate;
     }
-    .keys path:nth-child(3) {
-      animation-delay: -1.54s;
+    @keyframes signal {
+      0%,
+      65% {
+        transform: scaleY(0.35);
+      }
+      30%,
+      100% {
+        transform: scaleY(1);
+      }
+      48% {
+        transform: scaleY(0.7);
+      }
     }
-    .keys path:nth-child(4) {
-      animation-delay: -0.29s;
+    @keyframes flash {
+      0%,
+      22%,
+      36%,
+      100% {
+        opacity: 0;
+      }
+      28% {
+        opacity: 0.96;
+      }
     }
-    .collar {
-      stroke: #fff2dc;
-      stroke-width: 4;
-      stroke-dasharray: 3 2;
-      filter: drop-shadow(0 0 6px red);
-      animation: pulse 2.8s ease-in-out infinite;
-    }
-  }
-  @keyframes close-eyes {
-    0%,
-    18%,
-    23%,
-    82%,
-    86%,
-    100% {
-      transform: scaleY(0);
-    }
-    19.5%,
-    20.5%,
-    83.5%,
-    84% {
-      transform: scaleY(1);
-    }
-  }
-  @keyframes keystroke {
-    0%,
-    15%,
-    24%,
-    40%,
-    100% {
-      opacity: 0;
-    }
-    3%,
-    27% {
-      opacity: 0.95;
-    }
-  }
-  @keyframes pulse {
-    0%,
-    50%,
-    72%,
-    100% {
-      opacity: 0.05;
-    }
-    60%,
-    84% {
-      opacity: 1;
+    @keyframes blink-eye {
+      0%,
+      18%,
+      23%,
+      82%,
+      86%,
+      100% {
+        transform: scaleY(0);
+      }
+      19.5%,
+      20.5%,
+      83.5%,
+      84% {
+        transform: scaleY(1);
+      }
     }
   }
 </style>

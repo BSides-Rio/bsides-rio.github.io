@@ -1,0 +1,19 @@
+{
+  "navigation": [
+    ["Início", "/"],
+    ["Agenda", "/schedule.html"],
+    ["Palestrantes", "/speakers.html"],
+    ["Contato", "/contato.html"]
+  ],
+  "menu": "Menu principal",
+  "archives": "Edições anteriores",
+  "copyright": "© 2025 - 2027 | BSides Rio de Janeiro - Todos os direitos reservados.",
+  "theme": "Alternar tema",
+  "themeHint": "Segure para usar o horário do Rio",
+  "automatic": "Automático · horário do Rio",
+  "countdown": "Tempo até o dia da BSides Rio",
+  "units": ["Dias", "Horas", "Minutos", "Segundos"],
+  "today": "É hoje!",
+  "date": "2027-03-20",
+  "city": "Rio de Janeiro"
+}

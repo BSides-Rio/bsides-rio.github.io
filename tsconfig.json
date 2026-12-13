@@ -1,0 +1,10 @@
+{
+  "extends": "$app/tsconfig",
+  "include": ["src", "scripts", "tests", "*.config.ts"],
+  "compilerOptions": {
+    "strict": true,
+    "resolveJsonModule": true,
+    "skipLibCheck": true,
+    "types": ["$app/types", "vite/client", "node"]
+  }
+}

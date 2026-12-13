@@ -1,15 +1,18 @@
-<script>
+<script lang="ts">
+  import ui from '../../content/ui.json';
   import { page } from '$app/state';
   import { afterNavigate, onNavigate } from '$app/navigation';
   import Header from '#lib/Header.svelte';
   import Theme from '#lib/Theme.svelte';
 
-  let { children } = $props();
-  let header;
+  import '../styles/site.scss';
+  import type { LayoutProps } from './$types';
+  let { children }: LayoutProps = $props();
+  let header: ReturnType<typeof Header>;
   afterNavigate(() => header.close());
   onNavigate((navigation) => {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    return new Promise((resolve) => {
+    return new Promise<void>((resolve) => {
       document.startViewTransition(async () => {
         resolve();
         await navigation.complete;
@@ -24,12 +27,12 @@
     {@render children()}
   </div>
   <footer class="rio-footer">
-    <nav id="edicoes-anteriores" aria-label="Edições anteriores" data-sveltekit-reload>
-      Edições anteriores
+    <nav aria-label={ui.archives} data-sveltekit-reload>
+      {ui.archives}
       <a href="/2025/">2025 ↗</a>
       <a href="/2026/">2026 ↗</a>
     </nav>
-    <small>© 2025 - 2027 | BSides Rio de Janeiro - Todos os direitos reservados.</small>
+    <small>{ui.copyright}</small>
   </footer>
 </div>
 <Theme />

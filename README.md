@@ -1,16 +1,23 @@
 # BSides Rio 2027
 
-O site usa SvelteKit com geração estática. Use Node.js 22.12 ou mais recente na série 22.
+Use Node.js 22.18 or later in the 22.x series. Run `npm ci` and `npm run dev`.
 
-- `npm ci` instala as dependências.
-- `npm run dev` abre o servidor de desenvolvimento.
-- `npm run check` valida os componentes.
-- `npm run build` gera as cinco páginas em `build/`.
-- `npm run preview` serve a versão de produção localmente.
+## Editing content
 
-As páginas ficam em `src/routes` e os componentes compartilhados em `src/lib`.
-Os diretórios `static/2025` e `static/2026` são cópias das edições anteriores.
-O adaptador copia esses arquivos diretamente para o site final.
+Edit the five Portuguese Markdown files in `content/`. Each file starts with Jekyll-compatible YAML front matter. Use `title` for the heading, `links` for buttons, and Markdown for the body. Keep the existing permalinks to preserve shared URLs. A page with a `summary` shows the summary next to the illustration and the full article below.
 
-Para publicar, configure a origem do GitHub Pages como GitHub Actions.
-O fluxo em `.github/workflows/pages.yml` publica a branch `main`.
+Edit navigation, the event date, countdown labels and shared interface text in `content/ui.json`. Place matching day and night artwork in `static/images/2027/`. The two previous editions live in `static/2025/` and `static/2026/`.
+
+## Building and publishing
+
+SvelteKit renders the Markdown to static HTML. The build needs no Ruby or Jekyll installation. TypeScript components live in `src/lib/`, page templates in `src/routes/`, and global SCSS in `src/styles/`.
+
+Run `npm run check`, then `npm run build` and `npm run preview`. Vite minifies JavaScript and compiled CSS. The last build step minifies HTML, inline scripts, inline styles and archived CSS in `build/`. Svelte hydration markers must remain in the output.
+
+Push to `main` to publish through GitHub Actions. Keep the Pages source set to GitHub Actions.
+
+## Tests
+
+Run `npm test` for the Vitest suite or `npm run coverage` for a report in `coverage/index.html`. Tests exercise the Markdown renderer, routes, archive links, countdown, menu, theme, parallax and pigeon interaction.
+
+The deployment workflow checks types and runs the suite before building. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 85% for lines, statements and functions, and 70% for branches.

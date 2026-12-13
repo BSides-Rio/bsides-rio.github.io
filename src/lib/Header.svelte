@@ -1,17 +1,12 @@
-<script>
-  const navigation = [
-    ['Início', '/'],
-    ['Agenda', '/schedule.html'],
-    ['Palestrantes', '/speakers.html'],
-    ['Contato', '/contato.html'],
-  ];
+<script lang="ts">
+  import ui from '../../content/ui.json';
   let open = $state(false);
-  let button;
+  let button: HTMLButtonElement;
   export function close() {
     open = false;
   }
 
-  function escape(event) {
+  function escape(event: KeyboardEvent) {
     if (open && event.key === 'Escape') {
       close();
       button.focus();
@@ -21,14 +16,14 @@
 
 <svelte:window
   onkeydown={escape}
-  onclick={(event) => !button.contains(event.target) && close()}
+  onclick={(event) => event.target instanceof Node && !button.contains(event.target) && close()}
   onresize={() => {
     if (innerWidth > 980) close();
   }}
 />
 
 {#snippet links()}
-  {#each navigation as [title, href]}
+  {#each ui.navigation as [title, href]}
     <a {href}>{title}</a>
   {/each}
 {/snippet}
@@ -57,6 +52,6 @@
     </svg>
   </button>
 </header>
-<nav id="mobile-menu" inert={!open} aria-label="Menu principal">
+<nav id="mobile-menu" inert={!open} aria-label={ui.menu}>
   {@render links()}
 </nav>

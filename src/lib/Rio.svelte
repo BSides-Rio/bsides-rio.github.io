@@ -1,18 +1,19 @@
-<script>
+<script lang="ts">
   import Breeze from './Breeze.svelte';
   import { onMount } from 'svelte';
-  let scene;
+  let scene: HTMLDivElement;
   onMount(() => {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-    const toggle = document.querySelector('#theme');
+    const toggle = document.querySelector<HTMLButtonElement>('#theme');
     const poster = scene.parentElement;
     const dial = document.querySelector('.countdown');
+    if (!toggle || !poster || !dial) return;
     let x = 0,
       y = 0,
       frame = 0;
-    function paint() {
+    const paint = () => {
       frame = 0;
-      // Keep the last digits readable on narrow screens.
+
       const rect = dial.getBoundingClientRect();
       const bottom = innerHeight - 16;
       const overlaps = innerWidth < 650 && rect.height && rect.bottom > bottom - 54 && rect.top < bottom;
@@ -23,23 +24,23 @@
       }
       const progress = Math.min(scrollY / poster.offsetHeight, 1);
       const scale = Math.min(poster.offsetHeight / 520, 1);
-      const set = (prop, value) => scene.style.setProperty(prop, value.toFixed(2) + 'px');
+      const set = (prop: string, value: number) => scene.style.setProperty(prop, value.toFixed(2) + 'px');
       set('--bx', -x * 3);
       set('--by', (progress * 92 - y * 2) * scale);
       set('--fx', (x + 1) * 5 * scale);
       set('--fy', (progress * 24 + y * 2) * scale);
       scene.style.setProperty('--tilt', x * 0.7 - progress * 0.9 + 'deg');
-    }
+    };
     function schedule() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
-    function move(event) {
+    const move = (event: PointerEvent) => {
       if (event.pointerType !== 'mouse' || reduced.matches) return;
       const rect = poster.getBoundingClientRect();
       x = (2 * (event.clientX - rect.left)) / rect.width - 1;
       y = (2 * (event.clientY - rect.top)) / rect.height - 1;
       schedule();
-    }
+    };
     function reset() {
       x = y = 0;
       schedule();
@@ -65,7 +66,6 @@
 <div bind:this={scene} class="rio-scene" aria-hidden="true">
   <div class="panorama">
     <svg class="bay" viewBox="0 0 1672 941" xmlns="http://www.w3.org/2000/svg">
-      <!-- Map the original illustration coordinates to the responsive layers. -->
       <defs>
         <clipPath id="silhouette" clipPathUnits="objectBoundingBox">
           <path
@@ -91,7 +91,7 @@
     </svg>
     <Breeze />
     <div class="characters">
-      <div class="malandro">
+      <div class="character">
         <svg class="details" viewBox="0 0 1672 941">
           <clipPath id="visor">
             <path d="M1212 330Q1296 251 1448 225L1420 272Q1346 293 1275 333L1250 325L1225 370Z" />

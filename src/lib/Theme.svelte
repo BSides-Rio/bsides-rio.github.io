@@ -1,9 +1,14 @@
-<script>
+<script lang="ts">
+  import ui from '../../content/ui.json';
   import { onMount } from 'svelte';
-  let toggle, help;
+  type Mode = 'auto' | 'day' | 'night';
+  let toggle: HTMLButtonElement, help: HTMLSpanElement;
   onMount(() => {
     const events = new AbortController();
-    const listen = (type, fn) => toggle.addEventListener(type, fn, { signal: events.signal });
+    const listen = <K extends keyof HTMLElementEventMap>(
+      type: K,
+      fn: (event: HTMLElementEventMap[K]) => void,
+    ) => toggle.addEventListener(type, fn, { signal: events.signal });
     const clock = new Intl.DateTimeFormat('pt-BR', {
       timeZone: 'America/Sao_Paulo',
       hour: '2-digit',
@@ -12,13 +17,11 @@
     });
 
     const key = 'bsides-rio-theme';
-    let theme = 'auto';
+    let theme: Mode = 'auto';
     try {
       const saved = localStorage.getItem(key);
       if (saved === 'day' || saved === 'night') theme = saved;
-    } catch {
-      /* Storage may be disabled. */
-    }
+    } catch {}
 
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     function updateTime() {
@@ -34,8 +37,8 @@
       }
       document.startViewTransition(async () => {
         root.dataset.sky = sky;
-        // Decode the new scene before taking the second snapshot.
-        const layers = document.querySelectorAll('.section-art, .bay, .malandro');
+
+        const layers = document.querySelectorAll('.section-art, .bay, .character');
         const ready = Array.from(layers, (layer) => {
           const url = getComputedStyle(layer).backgroundImage.match(/url\("([^"]+)"\)/);
           if (!url) return;
@@ -48,18 +51,16 @@
     }
 
     const hint = help.textContent;
-    let pressTimer,
-      resetTimer,
+    let pressTimer: ReturnType<typeof setTimeout>,
+      resetTimer: ReturnType<typeof setTimeout>,
       held = false;
-    function choose(mode) {
+    function choose(mode: Mode) {
       theme = mode;
       updateTime();
       try {
         localStorage.setItem(key, mode);
-      } catch {
-        /* Keep in memory. */
-      }
-      help.textContent = mode === 'auto' ? 'Automático · horário do Rio' : hint;
+      } catch {}
+      help.textContent = mode === 'auto' ? ui.automatic : hint;
       help.classList.toggle('visible', mode === 'auto');
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
@@ -77,7 +78,7 @@
     listen('pointerdown', (event) => {
       if (event.button === 0) startHold();
     });
-    for (const name of ['pointerup', 'pointercancel', 'pointerleave', 'keyup', 'blur']) {
+    for (const name of ['pointerup', 'pointercancel', 'pointerleave', 'keyup', 'blur'] as const) {
       listen(name, () => clearTimeout(pressTimer));
     }
     listen('keydown', (event) => {
@@ -102,13 +103,7 @@
   });
 </script>
 
-<button
-  bind:this={toggle}
-  id="theme"
-  type="button"
-  aria-label="Alternar tema"
-  aria-describedby="theme-help"
->
+<button bind:this={toggle} id="theme" type="button" aria-label={ui.theme} aria-describedby="theme-help">
   <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
     <circle cx="12" cy="12" r="4" /><path
       d="M12 1v5m0 12v5M1 12h5m12 0h5M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3"
@@ -118,4 +113,4 @@
     <path d="M20.5 14A9 9 0 0 1 10 3.5 9 9 0 1 0 20.5 14Z" />
   </svg>
 </button>
-<span bind:this={help} id="theme-help" role="status">Segure para usar o horário do Rio</span>
+<span bind:this={help} id="theme-help" role="status">{ui.themeHint}</span>

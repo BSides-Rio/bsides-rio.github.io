@@ -4,8 +4,6 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" href="/images/favicon.ico" />
-    <link rel="stylesheet" href="/css/rio.css?v=35" />
-    <link rel="stylesheet" href="/css/motion.css?v=2" />
     <script>
       (() => {
         const clock = new Intl.DateTimeFormat('pt-BR', {
@@ -20,9 +18,7 @@
         try {
           const saved = localStorage.getItem(key);
           if (saved === 'day' || saved === 'night') theme = saved;
-        } catch {
-          /* Storage may be disabled. */
-        }
+        } catch {}
 
         const hour = Number(clock.format(new Date()).slice(0, 2));
         document.documentElement.dataset.sky =

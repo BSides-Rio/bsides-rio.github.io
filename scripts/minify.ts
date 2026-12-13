@@ -1,0 +1,24 @@
+import { readdir, readFile, writeFile } from 'node:fs/promises';
+import { minify } from 'html-minifier-terser';
+import { transform } from 'lightningcss';
+
+for (const file of await readdir('build', { recursive: true })) {
+  const path = 'build/' + file;
+  if (file.endsWith('.html')) {
+    const html = await readFile(path, 'utf8');
+    const output = await minify(html, {
+      collapseWhitespace: true,
+      conservativeCollapse: true,
+      minifyCSS: true,
+      minifyJS: true,
+      caseSensitive: true,
+      keepClosingSlash: true,
+      removeComments: file.startsWith('2025/') || file.startsWith('2026/'),
+    });
+    await writeFile(path, output);
+  } else if (file.endsWith('.css') && !file.startsWith('_app/')) {
+    const code = await readFile(path);
+    const result = transform({ filename: path, code, minify: true });
+    await writeFile(path, result.code);
+  }
+}
