@@ -1,0 +1,123 @@
+/* The SVG details share the coordinate system of the printed artwork. */
+.details {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .details { opacity: 1 }
+  .seconds {
+    transform-origin: 311px 116px;
+    animation: tick 60s steps(60,end) -37s infinite;
+  }
+  .headlamp {
+    transform-origin: 242px 356px;
+    animation: beam 6.6s ease-in-out infinite;
+  }
+  /* Only the jacket moves. The mic, hands and hair stay registered. */
+  .art-palestrantes::before, .art-palestrantes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    mask-image: linear-gradient(transparent 54%,black 60% 82%,transparent 99%);
+    animation: inhale 4.8s cubic-bezier(.42,0,.4,1) infinite;
+  }
+  .art-palestrantes::before {
+    clip-path: polygon(0 86%,12% 69%,25% 70%,18% 58%,41% 55%,41% 61%,34% 66%,29% 86%,16% 100%,0 100%);
+    --out: -.22%;
+  }
+  .art-palestrantes::after {
+    clip-path: polygon(65% 58%,86% 64%,80% 76%,100% 79%,100% 100%,68% 100%,69% 78%,64% 72%);
+    --out: .22%;
+  }
+  .glint { animation: sweep 8.6s ease-in-out -1s infinite }
+  .status-light, .meter rect {
+    filter: drop-shadow(0 0 5px #fe3010);
+    animation: indicator 3.3s ease-in-out infinite;
+  }
+  .meter rect {
+    filter: drop-shadow(0 0 3px #bfff02);
+    animation-duration: 1.8s;
+  }
+  .meter rect:nth-child(2) { animation-delay: -.22s }
+  .meter rect:nth-child(3) { animation-delay: -.4s }
+  .meter rect:nth-child(4) { animation-delay: -.6s }
+  .lid, .lash {
+    transform-box: fill-box;
+    transform-origin: center top;
+    animation: blink 11s ease-in-out -1.5s infinite;
+  }
+  .lash {
+    fill: none;
+    stroke: #665353;
+    stroke-width: 1.6;
+    animation-name: eyelash;
+  }
+  .conduit, .relay {
+    stroke: #fff7c1;
+    stroke-width: 4;
+    filter: drop-shadow(0 0 4px #ff2700);
+  }
+  .conduit {
+    stroke-dasharray: 18 110;
+    animation: transfer 5s ease-in-out infinite;
+  }
+  .conduit.return { animation-delay: 1.7s }
+  .relay {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: handshake 5s ease-out .8s infinite both;
+  }
+  .relay.return { animation-delay: 1.52s }
+}
+@keyframes tick { to { transform: rotate(360deg) } }
+@keyframes beam {
+  0%, 42%, 100% { transform: scale(.8); opacity: .18 }
+  54% { transform: scale(1.08); opacity: .75 }
+  68% { transform: scale(.96); opacity: .38 }
+}
+@keyframes inhale {
+  0%, 94%, 100% { transform: translate(0,0) }
+  39% { transform: translate(var(--out),-.62%) }
+  49% { transform: translate(var(--out),-.56%) }
+}
+@keyframes sweep {
+  0%, 18% { transform: translateX(0); opacity: 0 }
+  21%, 29% { opacity: .58 }
+  33%, 100% { transform: translateX(355px); opacity: 0 }
+}
+@keyframes indicator {
+  0%, 22%, 55%, 100% { opacity: .08 }
+  14%, 37% { opacity: .95 }
+}
+@keyframes blink {
+  0%, 29%, 32.3%, 76%, 78.6%, 100% { transform: scaleY(0) }
+  30.2%, 30.7%, 77%, 77.3% { transform: scaleY(1.04) }
+}
+@keyframes eyelash {
+  0%, 29.9%, 31%, 76.8%, 77.5%, 100% { opacity: 0 }
+  30.2%, 30.7%, 77%, 77.3% { opacity: 1 }
+}
+@keyframes transfer {
+  0% { stroke-dashoffset: 18; opacity: 0 }
+  4%, 17% { opacity: 1 }
+  21%, 100% { stroke-dashoffset: -100; opacity: 0 }
+}
+@keyframes handshake {
+  0%, 22%, 100% { transform: scale(.6); opacity: 0 }
+  5% { transform: scale(1); opacity: .95 }
+  21% { transform: scale(1.8); opacity: 0 }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dial-glint { animation: chrome 7s ease-in-out infinite }
+  .malandro .glint { animation-delay: -.5s; animation-duration: 11s }
+}
+@keyframes chrome {
+  0%, 26% { transform: rotate(145deg); opacity: 0 }
+  33% { opacity: .94 }
+  42%, 100% { transform: rotate(310deg); opacity: 0 }
+}
