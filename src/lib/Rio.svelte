@@ -14,16 +14,18 @@
     const paint = () => {
       frame = 0;
 
-      const rect = dial.getBoundingClientRect();
+      const height = poster.offsetHeight;
+      const rect = innerWidth < 650 ? dial.getBoundingClientRect() : null;
       const bottom = innerHeight - 16;
-      const overlaps = innerWidth < 650 && rect.height && rect.bottom > bottom - 54 && rect.top < bottom;
+      const overlaps = rect && rect.height && rect.bottom > bottom - 54 && rect.top < bottom;
       toggle.style.setProperty('--lift', overlaps ? Math.ceil(bottom - rect.top + 8) + 'px' : '0px');
       if (reduced.matches) {
         scene.removeAttribute('style');
         return;
       }
-      const progress = Math.min(scrollY / poster.offsetHeight, 1);
-      const scale = Math.min(poster.offsetHeight / 520, 1);
+      if (poster.classList.contains('offscreen')) return;
+      const progress = Math.min(scrollY / height, 1);
+      const scale = Math.min(height / 520, 1);
       const set = (prop: string, value: number) => scene.style.setProperty(prop, value.toFixed(2) + 'px');
       set('--bx', -x * 3);
       set('--by', (progress * 92 - y * 2) * scale);

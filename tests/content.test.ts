@@ -63,8 +63,10 @@ describe('Markdown content', () => {
     if (page.art === 'contact') {
       for (const format of ['webp', 'avif']) expect(existsSync('static/images/gato.' + format)).toBe(true);
     } else if (page.permalink !== '/') {
-      for (const mode of ['day', 'night'])
+      for (const mode of ['day', 'night']) {
         expect(existsSync('static/images/2027/' + page.art + '-' + mode + '.webp')).toBe(true);
+        expect(existsSync('static/images/2027/' + page.art + '-' + mode + '.avif')).toBe(true);
+      }
     }
   });
 });

@@ -15,13 +15,29 @@
   font-weight: 800;
   font-display: swap;
 }
+@mixin artwork($property, $name) {
+  #{$property}: url('/images/#{$name}.webp');
+  @supports (background-image: image-set(url('') type('image/avif'))) {
+    #{$property}: image-set(
+      url('/images/#{$name}.avif') type('image/avif'),
+      url('/images/#{$name}.webp') type('image/webp')
+    );
+  }
+}
+
+.offscreen *,
+.offscreen *::before,
+.offscreen *::after {
+  animation-play-state: paused !important;
+}
+
 :root {
   --bg: #070a09;
   --fg: #fffdef;
   --signal: #cbff04;
   --accent: #cbff04;
   --line: #394139;
-  --art: url('/images/rio-noite.webp?v=27');
+  @include artwork(--art, 'rio-noite');
   --edge: 5vw;
   --bar: 78px;
 }
@@ -31,7 +47,7 @@
   --signal: #ffdc00;
   --accent: #00645c;
   --line: #b5b9aa;
-  --art: url('/images/rio-dia.webp?v=27');
+  @include artwork(--art, 'rio-dia');
 }
 * {
   box-sizing: border-box;
@@ -184,11 +200,11 @@ button {
   z-index: -1;
   width: min(100%, 1672px);
   width: min(100%, 239cqh, 1672px);
-  --landscape: url('/images/baia-noite.webp');
+  @include artwork(--landscape, 'baia-noite');
   mask-image: linear-gradient(90deg, transparent, #0008 15%, black 54%);
 }
 [data-sky='day'] .rio-scene {
-  --landscape: url('/images/baia-dia.webp');
+  @include artwork(--landscape, 'baia-dia');
 }
 .panorama {
   position: absolute;
@@ -456,46 +472,16 @@ h1,
 }
 @media (max-width: 900px) {
   .rio-scene {
-    --landscape: url('/images/baia-noite-mobile.webp');
+    @include artwork(--landscape, 'baia-noite-mobile');
   }
   [data-sky='day'] .rio-scene {
-    --landscape: url('/images/baia-dia-mobile.webp');
+    @include artwork(--landscape, 'baia-dia-mobile');
   }
   :root {
-    --art: url('/images/rio-noite-mobile.webp?v=27');
+    @include artwork(--art, 'rio-noite-mobile');
   }
   [data-sky='day'] {
-    --art: url('/images/rio-dia-mobile.webp?v=27');
-  }
-}
-@supports (background-image: image-set(url('/images/rio-dia.avif') type('image/avif'))) {
-  @media (min-width: 901px), (min-resolution: 1.5dppx) {
-    :root {
-      --art: image-set(
-        url('/images/rio-noite.avif') type('image/avif'),
-        url('/images/rio-noite.webp') type('image/webp')
-      );
-    }
-    [data-sky='day'] {
-      --art: image-set(
-        url('/images/rio-dia.avif') type('image/avif'),
-        url('/images/rio-dia.webp') type('image/webp')
-      );
-    }
-  }
-  @media (max-width: 540px) and (orientation: portrait) and (min-resolution: 1.5dppx) {
-    :root {
-      --art: image-set(
-        url('/images/rio-noite-portrait.avif') type('image/avif'),
-        url('/images/rio-noite.webp') type('image/webp')
-      );
-    }
-    [data-sky='day'] {
-      --art: image-set(
-        url('/images/rio-dia-portrait.avif') type('image/avif'),
-        url('/images/rio-dia.webp') type('image/webp')
-      );
-    }
+    @include artwork(--art, 'rio-dia-mobile');
   }
 }
 @media (max-width: 700px) and (orientation: portrait), (max-width: 540px) {
@@ -670,6 +656,12 @@ h1,
   padding: clamp(36px, 6vw, 100px) var(--edge);
   max-width: 1600px;
   margin: auto;
+}
+@each $page in schedule, speakers, conduct {
+  .art-#{$page} {
+    @include artwork(--day, '2027/#{$page}-day');
+    @include artwork(--night, '2027/#{$page}-night');
+  }
 }
 .section-art {
   position: relative;

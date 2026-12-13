@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { pauseOffscreen } from '#lib/visibility.ts';
   import Countdown from '#lib/Countdown.svelte';
   import Rio from '#lib/Rio.svelte';
   import type { PageProps } from './$types';
@@ -21,7 +22,7 @@
 
 <main>
   <section class="hero">
-    <div class="poster">
+    <div class="poster" use:pauseOffscreen>
       <Rio />
       <div class="title">
         <p class="label">{data.tagline}</p>
@@ -35,22 +36,32 @@
     <button
       type="button"
       id="mascot"
+      use:pauseOffscreen
       data-taps={taps}
       data-hint={taps === 1 ? data.firstTap : data.secondTap}
       onclick={tap}
       aria-label={data.secretHint}
       aria-haspopup="dialog"
     >
-      <img
-        src="/images/pigeon.webp"
-        srcset="/images/pigeon-mobile.webp 512w, /images/pigeon.webp 960w"
-        sizes="(max-width: 740px) 58vw, (min-width: 1500px) 480px, 32vw"
-        alt={data.mascot}
-        width="960"
-        height="960"
-        loading="lazy"
-        decoding="async"
-      />
+      <picture>
+        <source type="image/avif" media="(max-width: 540px)" srcset="/images/pigeon-mobile.avif" />
+        <source
+          type="image/avif"
+          srcset="/images/pigeon-mobile.avif 512w, /images/pigeon.avif 760w"
+          sizes="(max-width: 700px) 58vw, (min-width: 1500px) 480px, 32vw"
+        />
+        <source media="(max-width: 540px)" srcset="/images/pigeon-mobile.webp" />
+        <img
+          src="/images/pigeon.webp"
+          srcset="/images/pigeon-mobile.webp 512w, /images/pigeon.webp 760w"
+          sizes="(max-width: 740px) 58vw, (min-width: 1500px) 480px, 32vw"
+          alt={data.mascot}
+          width="760"
+          height="760"
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
       <svg class="activity" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
         <g transform="translate(784 189) rotate(25)">
           <path class="eyelid" d="M-3 -3H68Q61 31 26 28Q5 25 -3 -3Z" fill="#161116" />

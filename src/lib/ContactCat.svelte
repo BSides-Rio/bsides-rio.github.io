@@ -1,9 +1,5 @@
 <picture>
-  <source
-    type="image/avif"
-    media="(min-resolution: 2dppx) and (min-width: 430px)"
-    srcset="/images/gato.avif"
-  />
+  <source type="image/avif" srcset="/images/gato.avif" />
   <img src="/images/gato.webp" alt="" width="580" height="580" fetchpriority="high" decoding="async" />
 </picture>
 <svg class="activity" viewBox="0 0 580 580" aria-hidden="true" focusable="false">

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { pauseOffscreen } from '#lib/visibility.ts';
   import ui from '../../../content/ui.json';
   import StationClock from '#lib/StationClock.svelte';
   import ContactCat from '#lib/ContactCat.svelte';
@@ -11,18 +12,13 @@
 
 <svelte:head><title>{data.title} | BSidesRJ</title></svelte:head>
 <main>
-  <section class="section-cover">
+  <section class="section-cover" use:pauseOffscreen>
     {#if data.art === 'contact'}
       <div class="section-art art-contact" aria-hidden="true">
         <ContactCat />
       </div>
     {:else}
-      <div
-        class="section-art art-{data.art}"
-        aria-hidden={data.art !== 'schedule'}
-        style:--day={"url('/images/2027/" + data.art + "-day.webp')"}
-        style:--night={"url('/images/2027/" + data.art + "-night.webp')"}
-      >
+      <div class="section-art art-{data.art}" aria-hidden={data.art !== 'schedule'}>
         {#if data.art === 'schedule'}
           <StationClock />
         {:else}
