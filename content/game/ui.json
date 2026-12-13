@@ -1,0 +1,49 @@
+{
+  "title": "Cadê o Caixa?",
+  "stages": ["Lapa", "Central do Brasil", "Copacabana", "Madureira", "Maracanã"],
+  "messages": {
+    "intro": [
+      "Siga as moedas!",
+      "Pegue as moedas e desvie dos recibos vermelhos. Cada um custa uma vida.",
+      "Jogar"
+    ],
+    "paused": ["Pausa", "", "Continuar"],
+    "cleared": ["Recado do Gato", "", "Próxima fase"],
+    "ready": [
+      "Caixa completo!",
+      "Você recuperou as {total} moedas! O Gato já bloqueou o crachá. Só falta botar o Pix-Fantasma pra fora da equipe.",
+      "Dar o chute"
+    ],
+    "won": [
+      "Já vai tarde!",
+      "O dinheiro voltou pro cofre da BSides Rio. Dessa vez, o Gato ficou com a chave. E o Pombo, com o café.",
+      "Jogar de novo"
+    ],
+    "lost": [
+      "Acabaram as vidas!",
+      "O robô escapou. Na próxima, desvie dos recibos vermelhos e fique de olho nas moedas.",
+      "Tentar de novo"
+    ]
+  },
+  "score": "Pontos",
+  "best": "Recorde",
+  "funds": "Caixa",
+  "progress": "Progresso da fase",
+  "lives": "Vidas",
+  "coin": "Moedas em sequência valem mais",
+  "trap": "Recibo falso tira uma vida",
+  "controls": "Arraste o pombo ou use ← →",
+  "pause": "Pausar",
+  "sound": "Som",
+  "home": "Voltar ao site",
+  "fiction": "Ficção inspirada na edição de 2025.",
+  "shield": "O escudo bloqueia um recibo",
+  "protected": "Escudo ativo",
+  "blocked": "Bloqueou!",
+  "tips": [
+    "Na Central, meu escudo segura um recibo falso.",
+    "Em Copacabana, o vento desvia tudo que cai.",
+    "Em Madureira, os objetos caem em duplas no ritmo do samba.",
+    "No Maracanã, o robô faz fintas e o vento volta."
+  ]
+}

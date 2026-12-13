@@ -1,7 +1,9 @@
 import { randomUUID } from 'node:crypto';
 import { marked } from 'marked';
-import intro from '../../../content/game/index.md?raw';
+import story from '../../../content/game/index.md?raw';
 
 export const entries = () => [{ game: randomUUID() }];
 
-export const load = () => ({ html: marked.parse(intro, { async: false }) });
+export const load = () => ({
+  chapters: story.split(/^---$/m).map((chapter) => marked.parseInline(chapter.trim(), { async: false })),
+});

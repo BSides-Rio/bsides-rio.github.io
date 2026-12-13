@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: pages
   cancel-in-progress: false
@@ -20,7 +21,25 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm run coverage
+      - name: Restore previous game links
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          previous=$(gh run list --workflow pages.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [[ "$previous" == "49157209048" ]]; then
+            echo '["58d18099-6a47-418f-8ba2-cb2da6994365"]' > game-history.json
+          elif [[ -n "$previous" ]]; then
+            gh run download "$previous" --name game-history --dir .
+            test -s game-history.json
+          fi
       - run: npm run build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: game-history
+          path: game-history.json
+          if-no-files-found: error
+          retention-days: 90
+          overwrite: true
       - uses: actions/upload-pages-artifact@v5
         with:
           path: build

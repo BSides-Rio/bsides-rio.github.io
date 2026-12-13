@@ -24,6 +24,8 @@ The deployment workflow checks types and runs the suite before building. Coverag
 
 ## Unlisted game
 
-Each production build generates one new UUID v4 path. Publishing the fresh static artifact replaces the previous path. Reusing an existing artifact retains its UUID. The game has a noindex directive and no public navigation link. A shared URL still works for anyone until the next deployment.
+Each production build generates one new UUID v4 path. Previous paths serve a standalone noindex notice with HTTP 200. The notice never reveals the next URL. Reusing an existing artifact retains its UUID. The game has a noindex directive and no public navigation link. A shared URL still works for anyone until the next deployment.
+
+Keep the local `game-history.json` outside the published directory. Pages restores this file from the previous successful run and saves it as a separate artifact for 90 days. Back it up before expiration if deployments are infrequent. A missing artifact stops the build to preserve existing links.
 
 Run `npm run game:url` after a local build. Use `npm run game:url -- --published` with GitHub CLI and tar to read the URL from the latest successful Pages artifact while GitHub retains it. The command downloads the artifact temporarily. Save the link before the artifact expires.

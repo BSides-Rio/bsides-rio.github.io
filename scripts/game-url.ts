@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { match } from '../src/params.ts';
@@ -32,7 +32,7 @@ async function publishedPaths() {
     execFileSync('gh', ['run', 'download', run, '--name', 'github-pages', '--dir', directory]);
     return execFileSync('tar', ['-tf', join(directory, 'artifact.tar')], { encoding: 'utf8' })
       .split('\n')
-      .filter((path) => path.endsWith('/index.html'))
+      .filter((path) => path.endsWith('/__data.json'))
       .map((path) => path.split('/').at(-2) ?? '');
   } finally {
     await rm(directory, { recursive: true, force: true });
@@ -40,7 +40,9 @@ async function publishedPaths() {
 }
 
 const published = process.argv.includes('--published');
-const paths = published ? await publishedPaths() : await readdir('build');
+const paths: string[] = published
+  ? await publishedPaths()
+  : JSON.parse(await readFile('game-history.json', 'utf8')).slice(-1);
 const games = paths.filter(match);
 if (games.length !== 1) throw new Error('Expected exactly one game in the build');
 console.log((published ? 'https://bsides.rio.br' : '') + '/' + games[0] + '/');

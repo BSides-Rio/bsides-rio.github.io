@@ -1,6 +1,9 @@
+import { preserveGameLinks } from './game-history.ts';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 import { minify } from 'html-minifier-terser';
 import { transform } from 'lightningcss';
+
+await preserveGameLinks('build', 'game-history.json');
 
 for (const file of await readdir('build', { recursive: true })) {
   const path = 'build/' + file;

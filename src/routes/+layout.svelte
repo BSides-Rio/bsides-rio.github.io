@@ -8,8 +8,8 @@
   import '../styles/site.scss';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();
-  let header: ReturnType<typeof Header>;
-  afterNavigate(() => header.close());
+  let header = $state<ReturnType<typeof Header>>();
+  afterNavigate(() => header?.close());
   onNavigate((navigation) => {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     return new Promise<void>((resolve) => {
@@ -21,18 +21,22 @@
   });
 </script>
 
-<div class="content" class:home={page.url.pathname === '/'}>
-  <Header bind:this={header} />
-  <div class="flex-grow">
-    {@render children()}
+{#if page.params?.game}
+  {@render children()}
+{:else}
+  <div class="content" class:home={page.url.pathname === '/'}>
+    <Header bind:this={header} />
+    <div class="flex-grow">
+      {@render children()}
+    </div>
+    <footer class="rio-footer">
+      <nav aria-label={ui.archives} data-sveltekit-reload>
+        {ui.archives}
+        <a href="/2025/">2025 ↗</a>
+        <a href="/2026/">2026 ↗</a>
+      </nav>
+      <small>{ui.copyright}</small>
+    </footer>
   </div>
-  <footer class="rio-footer">
-    <nav aria-label={ui.archives} data-sveltekit-reload>
-      {ui.archives}
-      <a href="/2025/">2025 ↗</a>
-      <a href="/2026/">2026 ↗</a>
-    </nav>
-    <small>{ui.copyright}</small>
-  </footer>
-</div>
-<Theme />
+  <Theme />
+{/if}
