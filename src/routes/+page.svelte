@@ -10,6 +10,7 @@
   import NeonLink from '#lib/NeonLink.svelte';
   import Backers from '#lib/Backers.svelte';
   import Terminal from '#lib/Terminal.svelte';
+  import ui from '../../content/ui.json';
   import type { PageProps } from './$types';
   let { data }: PageProps = $props();
   let taps = $state(0);
@@ -23,6 +24,12 @@
     timer = setTimeout(() => (taps = 0), 3000);
   }
   onDestroy(() => clearTimeout(timer));
+  const when = new Date(ui.date + 'T12:00:00-03:00').toLocaleDateString('pt-BR', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'America/Sao_Paulo',
+  });
 </script>
 
 <svelte:head><title>{data.title}</title></svelte:head>
@@ -54,8 +61,11 @@
       </div>
       <div class="title-card">
         <Kicker>{data.tagline}</Kicker>
-        <h1>BSides <br /><span>Rio</span> <i>2027</i></h1>
+        <h1>BSides <br /><span>Rio</span> <br /><i>2027</i></h1>
+      </div>
+      <div class="aside">
         <p class="slogan">{data.slogan}</p>
+        <p class="when"><b>{when}</b>{ui.city}</p>
       </div>
       <p class="credit">
         <span class="label">{data.artist.label}</span>
@@ -100,9 +110,11 @@
   /* The whole artwork fits the first screen, blended into a blurred copy of itself.
      On phones it fills the screen and a short scroll slides across it. */
   .stage {
+    /* Width of the artwork at full stage height, and of the column left on each side of it. */
+    --art: calc((100svh - var(--bar)) * 0.7056);
+    --col: calc((100vw - var(--art)) / 2 - var(--edge) - 36px);
     position: relative;
     height: calc(100svh - var(--bar));
-    min-height: 420px;
     overflow: hidden;
     isolation: isolate;
     background: var(--ink);
@@ -113,37 +125,37 @@
     inset: -60px;
     z-index: -1;
     background: url('/images/hekate/backdrop.webp') center / cover;
-    filter: blur(28px) brightness(0.55) saturate(1.15);
+    filter: blur(28px) brightness(0.5) saturate(1.15);
   }
   .frame {
     position: absolute;
     top: 0;
     bottom: 0;
-    right: clamp(var(--edge), 9vw, 180px);
-    aspect-ratio: 1129 / 1600;
-    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+    left: 50%;
+    width: var(--art);
+    translate: -50% 0;
+    box-shadow: 0 0 80px 20px #050b08cc;
   }
-  .stage::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: 1;
-    pointer-events: none;
-    background: linear-gradient(90deg, #050b08b3, transparent 55%);
-  }
-  .title-card {
+  .title-card,
+  .aside {
     position: absolute;
     z-index: 2;
-    left: var(--edge);
-    right: var(--edge);
     top: 50%;
+    width: var(--col);
     translate: 0 -50%;
     pointer-events: none;
+  }
+  .title-card {
+    left: var(--edge);
+    text-align: right;
+  }
+  .aside {
+    right: var(--edge);
   }
   h1 {
     margin: 0;
     font:
-      400 clamp(56px, min(10vw, 17svh), 170px) / 0.9 Anton,
+      400 clamp(44px, calc(var(--col) / 2.75), 168px) / 0.9 Anton,
       Impact,
       sans-serif;
     letter-spacing: -0.02em;
@@ -170,18 +182,35 @@
   }
   .slogan {
     width: fit-content;
-    margin: 22px 0 0;
-    padding: 6px 14px;
+    max-width: 100%;
+    margin: 0;
+    padding: 8px 16px;
     background: var(--caption);
     color: var(--ink);
     border: 3px solid var(--ink);
     box-shadow: 5px 5px 0 var(--ink);
     font:
-      clamp(14px, 1.9vw, 28px) / 1.2 Marker,
+      clamp(16px, calc(var(--col) / 11), 34px) / 1.15 Marker,
       cursive;
     text-transform: uppercase;
-    white-space: nowrap;
     transform: rotate(-2deg);
+  }
+  .when {
+    margin: 28px 0 0;
+    font: 700 clamp(12px, calc(var(--col) / 24), 16px) / 1.5 var(--mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--neon);
+    text-shadow: 0 2px 0 var(--ink);
+  }
+  .when b {
+    display: block;
+    font:
+      400 clamp(22px, calc(var(--col) / 9), 44px) / 1.05 Anton,
+      Impact,
+      sans-serif;
+    letter-spacing: 0.02em;
+    color: var(--paper);
   }
   .credit {
     position: absolute;
@@ -213,33 +242,42 @@
   .credit a:focus-visible span {
     color: var(--amber);
   }
-  @media (max-aspect-ratio: 3 / 4) {
-    .hero {
-      position: relative;
-      height: 190svh;
-    }
-    .stage {
-      position: sticky;
-      top: var(--bar);
-    }
+  /* Narrower than 5:4 there is no room beside the artwork: it fills the stage, text on top. */
+  @media (max-aspect-ratio: 5 / 4) {
     .stage::before {
       content: none;
     }
     .frame {
       inset: 0;
-      aspect-ratio: auto;
-      mask-image: none;
+      width: auto;
+      translate: none;
+      box-shadow: none;
     }
     .stage::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
       background:
-        linear-gradient(#050b08e6, transparent 34%), linear-gradient(0deg, #050b08b3, transparent 16%);
+        linear-gradient(#050b08e6, transparent 36%), linear-gradient(0deg, #050b08b3, transparent 16%);
       opacity: calc(1 - var(--p, 0) * 0.75);
+    }
+    .title-card,
+    .aside {
+      left: var(--edge);
+      right: var(--edge);
+      width: auto;
+      translate: none;
+      text-align: left;
+      opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
+      transform: translateY(calc(var(--p, 0) * -120px));
     }
     .title-card {
       top: 18px;
-      translate: none;
-      opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
-      transform: translateY(calc(var(--p, 0) * -120px));
+    }
+    .aside {
+      top: calc(18px + 2.9em + min(12.4vw, 96px) + 14px);
     }
     h1 {
       font-size: min(12.4vw, 96px);
@@ -248,8 +286,12 @@
       display: none;
     }
     .slogan {
-      margin-top: 12px;
+      padding: 6px 14px;
       font-size: min(4.3vw, 24px);
+      white-space: nowrap;
+    }
+    .when {
+      display: none;
     }
     .credit {
       right: 50%;
@@ -258,6 +300,17 @@
     }
     .label {
       display: none;
+    }
+  }
+  /* Phones: the artwork is wider than the screen, so a short scroll slides across it. */
+  @media (max-aspect-ratio: 2 / 3) {
+    .hero {
+      position: relative;
+      height: 190svh;
+    }
+    .stage {
+      position: sticky;
+      top: var(--bar);
     }
   }
   @media (prefers-reduced-motion: reduce) {
