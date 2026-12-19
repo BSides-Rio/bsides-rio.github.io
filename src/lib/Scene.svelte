@@ -17,7 +17,7 @@
     from?: Rect;
     /** Framing at the end of a sticky scroll (--p = 1). */
     to?: Rect;
-    /** Framings used when the scene is taller than 4:3 portrait. */
+    /** Framings used when the scene is narrower than the artwork itself (phones in portrait). */
     narrowFrom?: Rect;
     narrowTo?: Rect;
     /** Accessible description; without it the scene is decorative. */
@@ -89,7 +89,7 @@
     );
     pointer-events: none;
   }
-  @container scene (aspect-ratio < 0.75) {
+  @container scene (aspect-ratio < 0.66) {
     .canvas {
       --ax: var(--nax);
       --ay: var(--nay);

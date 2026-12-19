@@ -30,28 +30,28 @@
 <main>
   <section class="hero" use:parallax={{ sticky: true }}>
     <div class="stage" use:pauseOffscreen>
-      <Scene
-        priority
-        label={data.art}
-        from={[0, 0, 1129, 640]}
-        to={[0, 960, 1129, 640]}
-        narrowFrom={[0, 0, 736, 1600]}
-        narrowTo={[393, 0, 736, 1600]}
-        sizes="(max-aspect-ratio: 3/4) 160vw, 100vw"
-      >
-        {#snippet hero()}
-          <button
-            type="button"
-            id="mascot"
-            style={place(spots.cat)}
-            data-taps={taps}
-            data-hint={taps === 1 ? data.firstTap : data.secondTap}
-            onclick={tap}
-            aria-label={data.secretHint}
-            aria-haspopup="dialog"
-          ></button>
-        {/snippet}
-      </Scene>
+      <div class="frame">
+        <Scene
+          priority
+          label={data.art}
+          narrowFrom={[0, 0, 736, 1600]}
+          narrowTo={[393, 0, 736, 1600]}
+          sizes="(max-aspect-ratio: 3/4) 160vw, 70svh"
+        >
+          {#snippet hero()}
+            <button
+              type="button"
+              id="mascot"
+              style={place(spots.cat)}
+              data-taps={taps}
+              data-hint={taps === 1 ? data.firstTap : data.secondTap}
+              onclick={tap}
+              aria-label={data.secretHint}
+              aria-haspopup="dialog"
+            ></button>
+          {/snippet}
+        </Scene>
+      </div>
       <div class="title-card">
         <Kicker>{data.tagline}</Kicker>
         <h1>BSides <br /><span>Rio</span> <i>2027</i></h1>
@@ -97,17 +97,31 @@
 </main>
 
 <style lang="scss">
-  /* The artwork is the whole first screen; a short scroll pans across the rest of it. */
-  .hero {
-    position: relative;
-    height: 190svh;
-  }
+  /* The whole artwork fits the first screen, blended into a blurred copy of itself.
+     On phones it fills the screen and a short scroll slides across it. */
   .stage {
-    position: sticky;
-    top: var(--bar);
+    position: relative;
     height: calc(100svh - var(--bar));
+    min-height: 420px;
     overflow: hidden;
     isolation: isolate;
+    background: var(--ink);
+  }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: -60px;
+    z-index: -1;
+    background: url('/images/hekate/backdrop.webp') center / cover;
+    filter: blur(28px) brightness(0.55) saturate(1.15);
+  }
+  .frame {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: clamp(var(--edge), 9vw, 180px);
+    aspect-ratio: 1129 / 1600;
+    mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
   }
   .stage::after {
     content: '';
@@ -115,9 +129,7 @@
     inset: 0;
     z-index: 1;
     pointer-events: none;
-    background:
-      linear-gradient(90deg, #050b08cc, transparent 58%), linear-gradient(0deg, #050b08b3, transparent 18%);
-    opacity: calc(1 - var(--p, 0) * 0.75);
+    background: linear-gradient(90deg, #050b08b3, transparent 55%);
   }
   .title-card {
     position: absolute;
@@ -126,14 +138,12 @@
     right: var(--edge);
     top: 50%;
     translate: 0 -50%;
-    opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
-    transform: translateY(calc(var(--p, 0) * -120px));
     pointer-events: none;
   }
   h1 {
     margin: 0;
     font:
-      400 clamp(64px, 11vw, 184px) / 0.9 Anton,
+      400 clamp(56px, min(10vw, 17svh), 170px) / 0.9 Anton,
       Impact,
       sans-serif;
     letter-spacing: -0.02em;
@@ -204,13 +214,32 @@
     color: var(--amber);
   }
   @media (max-aspect-ratio: 3 / 4) {
+    .hero {
+      position: relative;
+      height: 190svh;
+    }
+    .stage {
+      position: sticky;
+      top: var(--bar);
+    }
+    .stage::before {
+      content: none;
+    }
+    .frame {
+      inset: 0;
+      aspect-ratio: auto;
+      mask-image: none;
+    }
     .stage::after {
       background:
         linear-gradient(#050b08e6, transparent 34%), linear-gradient(0deg, #050b08b3, transparent 16%);
+      opacity: calc(1 - var(--p, 0) * 0.75);
     }
     .title-card {
       top: 18px;
       translate: none;
+      opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
+      transform: translateY(calc(var(--p, 0) * -120px));
     }
     h1 {
       font-size: min(12.4vw, 96px);
