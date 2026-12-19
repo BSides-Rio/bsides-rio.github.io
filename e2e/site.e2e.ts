@@ -51,38 +51,30 @@ for (const [path, heading] of pages) {
 test.describe('home', () => {
   test.beforeEach(({ page }) => page.goto('/'));
 
-  test('frames the artwork from the Cristo to the cat in the first screen on desktop, texts on top', async ({
-    page,
-    isMobile,
-  }) => {
-    test.skip(isMobile, 'phones slide across the artwork instead');
-    const stage = (await page.locator('.hero .stage').boundingBox())!;
+  test('shows the whole artwork in the first screen on desktop', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'phones pan across the artwork instead');
     const frame = (await page.locator('.hero .frame').boundingBox())!;
     const { width, height } = page.viewportSize()!;
-    expect(stage.width).toBeCloseTo(width, 0);
-    expect(stage.y + stage.height).toBeCloseTo(height, 0);
-    expect(frame.height).toBeCloseTo(stage.height, 0);
-    expect(frame.width / frame.height).toBeCloseTo(0.96, 2);
-    expect(frame.x + frame.width / 2).toBeCloseTo(width / 2, 0);
+    expect(frame.y).toBeGreaterThanOrEqual(0);
+    expect(frame.y + frame.height).toBeLessThanOrEqual(height + 1);
+    expect(frame.x).toBeGreaterThan(0);
+    expect(frame.x + frame.width).toBeLessThan(width);
+    expect(frame.width / frame.height).toBeCloseTo(1129 / 1600, 2);
     await expect(page.locator('.hero .layer img')).toHaveCount(4);
-    for (const text of ['.title-card h1', '.title-card .slogan', '.title-card .when', '.credit a']) {
+    for (const text of ['.title-card h1', '.aside .slogan', '.aside .when', '.credit a']) {
       await expect(page.locator(text)).toBeInViewport({ ratio: 1 });
-      const box = (await page.locator(text).boundingBox())!;
-      expect(box.x).toBeGreaterThanOrEqual(frame.x);
-      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
     }
-    await expect(page.locator('.title-card .when b')).toHaveText('20 de março de 2027');
-    for (const spot of ['.fx.eye', '.fx.bulb', '.fx.holo']) {
-      await expect(page.locator('.hero ' + spot).first()).toBeInViewport({ ratio: 0.9 });
-    }
-    await expect(page.locator('.hero .stage')).toHaveCSS('position', 'relative');
+    const title = (await page.locator('.title-card h1').boundingBox())!;
+    const aside = (await page.locator('.aside').boundingBox())!;
+    expect(title.x + title.width).toBeLessThanOrEqual(frame.x);
+    expect(aside.x).toBeGreaterThanOrEqual(frame.x + frame.width);
   });
 
   test('fills the phone screen with the artwork and slides across it on scroll', async ({
     page,
     isMobile,
   }) => {
-    test.skip(!isMobile, 'desktop shows the artwork at once');
+    test.skip(!isMobile, 'desktop shows the whole artwork at once');
     const stage = (await page.locator('.hero .stage').boundingBox())!;
     const frame = (await page.locator('.hero .frame').boundingBox())!;
     expect(frame.width).toBeCloseTo(stage.width, 0);
