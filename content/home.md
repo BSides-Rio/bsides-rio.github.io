@@ -7,13 +7,12 @@ art: Arte oficial da BSides Rio. Noite na Lapa com o Cristo e os Arcos ao fundo,
 artist:
   label: Arte
   name: João Antunes Jr.
-  handle: '@antunesketch'
-  url: https://www.instagram.com/antunesketch
+  handle: '@antunesketch_'
+  url: https://www.instagram.com/antunesketch_/
 wall:
   - Hackinagem gera hackinagem
   - Conhecimento gera conhecimento
   - Comunidade gera comunidade
-mascot: Gato ciborgue de olhos amarelos vigiando o terminal
 firstTap: Miau?
 secondTap: Mais um…
 secretHint: Gato de guarda. Ative três vezes para descobrir o segredo.

@@ -10,7 +10,7 @@ Sponsors, supporting communities and the producer are listed in `content/backers
 
 ## Artwork
 
-The official BSides Rio artwork, by João Antunes Jr. ([@antunesketch](https://www.instagram.com/antunesketch); the event is produced by Hekate), drives the whole site. `scripts/art-layers.py` cuts it into four depth layers (`sky`, `street`, `facade`, `hero`) in `static/images/hekate/` and fills the area hidden behind each front layer, so the parallax never reveals holes. Run `python3 scripts/art-layers.py art.jpg static/images/hekate` after replacing the artwork.
+The official BSides Rio artwork, by João Antunes Jr. ([@antunesketch_](https://www.instagram.com/antunesketch_/); the event is produced by Hekate), drives the whole site. `scripts/art-layers.py` cuts it into four depth layers (`sky`, `street`, `facade`, `hero`) in `static/images/hekate/` and fills the area hidden behind each front layer, so the parallax never reveals holes. Run `python3 scripts/art-layers.py art.jpg static/images/hekate` after replacing the artwork.
 
 `src/lib/art.ts` holds the layer depths, the reusable framings (`spots`) and the animated lights (`effects`) in the artwork's native pixels. `Scene` stacks the layers and frames any region; `ArtPanel` wraps it as a comic panel; `parallax` publishes pointer and scroll position as CSS variables.
 
