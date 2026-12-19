@@ -28,7 +28,9 @@ Run `npm test` for the Vitest suite or `npm run coverage` for a report in `cover
 
 Run `npm run mutation` for Stryker mutation testing of the TypeScript modules (`src/params.ts`, `src/lib/*.ts`, the content reader and the game engine). The run fails below a 95% mutation score.
 
-The deployment workflow checks types and runs the suite before building. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 92% for lines, statements and functions, and 72% for branches.
+Run `npm run build` and then `npm run e2e` for the Playwright end-to-end tests. They open the production build in a desktop and a phone viewport and check every page for script errors, broken images and sideways scroll, plus the artwork framing, the menu, the sponsors wall, the countdown and the cat secret. Run `npx playwright install chromium` once, or set `CHROMIUM_PATH` to a browser you already have.
+
+The deployment workflow checks types and runs the suite before building, then runs the end-to-end tests against the build. Mutation testing runs in a parallel job. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 92% for lines, statements and functions, and 72% for branches.
 
 ## Unlisted game
 
