@@ -28,7 +28,7 @@ Run `npm test` for the Vitest suite or `npm run coverage` for a report in `cover
 
 Run `npm run mutation` for Stryker mutation testing of the TypeScript modules (`src/params.ts`, `src/lib/*.ts`, the content reader and the game engine). The run fails below a 95% mutation score.
 
-The deployment workflow checks types and runs the suite before building. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 85% for lines, statements and functions, and 70% for branches.
+The deployment workflow checks types and runs the suite before building. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 92% for lines, statements and functions, and 72% for branches.
 
 ## Unlisted game
 
