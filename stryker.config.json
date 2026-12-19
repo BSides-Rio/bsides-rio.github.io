@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
+  "testRunner": "vitest",
+  "vitest": {
+    "configFile": "vitest.config.ts"
+  },
+  "mutate": ["src/params.ts", "src/lib/*.ts", "src/lib/server/*.ts", "src/lib/game/engine.ts"],
+  "coverageAnalysis": "perTest",
+  "reporters": ["clear-text", "progress"],
+  "thresholds": {
+    "high": 98,
+    "low": 95,
+    "break": 95
+  },
+  "tempDirName": ".stryker-tmp",
+  "ignorePatterns": ["build", "coverage", "scripts/*.py", ".impeccable", ".github"],
+  "disableTypeChecks": false
+}

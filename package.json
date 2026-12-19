@@ -12,9 +12,14 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run",
     "coverage": "vitest run --coverage",
-    "game:url": "node --experimental-strip-types scripts/game-url.ts"
+    "game:url": "node --experimental-strip-types scripts/game-url.ts",
+    "mutation": "TEST=true stryker run",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "^10.2.0",
     "@sveltejs/adapter-static": "^4.0.1",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -34,5 +39,9 @@
     "vite": "^8.4.2",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "minimatch": "^11.0.19",
+    "qs": "^6.17.2"
   }
 }

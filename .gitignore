@@ -8,3 +8,7 @@ build/
 
 coverage/
 game-history.json
+.stryker-tmp/
+reports/
+test-results/
+playwright-report/
