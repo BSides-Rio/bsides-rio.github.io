@@ -8,15 +8,17 @@ await preserveGameLinks('build', 'game-history.json');
 for (const file of await readdir('build', { recursive: true })) {
   const path = 'build/' + file;
   if (file.endsWith('.html')) {
+    const isPreviousEdition = file.startsWith('2025/') || file.startsWith('2026/');
+    const inlineScriptsAreHashedInCsp = !isPreviousEdition;
     const html = await readFile(path, 'utf8');
     const output = await minify(html, {
       collapseWhitespace: true,
       conservativeCollapse: true,
       minifyCSS: true,
-      minifyJS: true,
+      minifyJS: !inlineScriptsAreHashedInCsp,
       caseSensitive: true,
       keepClosingSlash: true,
-      removeComments: file.startsWith('2025/') || file.startsWith('2026/'),
+      removeComments: isPreviousEdition,
     });
     await writeFile(path, output);
   } else if (file.endsWith('.css') && !file.startsWith('_app/')) {
