@@ -1,4 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const pages = [
   ['/', 'BSides Rio 2027'],
@@ -53,6 +55,23 @@ test('allows inline scripts only by hash in the content security policy', async 
   expect(policy).toContain("default-src 'self'");
   expect(policy).toContain("object-src 'none'");
   expect(policy).toMatch(/script-src 'self' 'sha256-[^']+'(;|$)/);
+});
+
+test('hashes every built inline script into its page content security policy', () => {
+  const inlineScript = /<script\b(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g;
+  const policyContent = /content-security-policy[^>]*content="([^"]*)"/i;
+  const pages = readdirSync('build', { recursive: true })
+    .filter((entry): entry is string => typeof entry === 'string' && entry.endsWith('.html'))
+    .filter((entry) => !entry.startsWith('2025/') && !entry.startsWith('2026/'));
+  expect(pages.length).toBeGreaterThan(0);
+  for (const file of pages) {
+    const html = readFileSync('build/' + file, 'utf8');
+    const policy = policyContent.exec(html)?.[1] ?? '';
+    for (const [, body] of html.matchAll(inlineScript)) {
+      const hash = `sha256-${createHash('sha256').update(body).digest('base64')}`;
+      expect(policy, `${file}: inline script not allowed by its CSP`).toContain(hash);
+    }
+  }
 });
 
 test.describe('home', () => {
