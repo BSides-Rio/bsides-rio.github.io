@@ -23,6 +23,17 @@
       ]
     },
     {
+      "label": "Produção",
+      "size": "m",
+      "items": [
+        {
+          "name": "Hekate",
+          "logo": "/images/backers/hekate.webp",
+          "size": "m"
+        }
+      ]
+    },
+    {
       "label": "Comunidades apoiadoras",
       "size": "s",
       "items": [
@@ -47,17 +58,6 @@
           "url": "https://riocybersec.com.br/",
           "logo": "/images/backers/riocybersec.webp",
           "bg": "#0c0a0e"
-        }
-      ]
-    },
-    {
-      "label": "Produção",
-      "size": "m",
-      "items": [
-        {
-          "name": "Hekate",
-          "logo": "/images/backers/hekate.webp",
-          "size": "m"
         }
       ]
     }
