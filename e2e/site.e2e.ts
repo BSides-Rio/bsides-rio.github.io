@@ -20,6 +20,9 @@ function watch(page: Page) {
   return problems;
 }
 
+/** Waits for Svelte to hydrate: the parallax action has published its first values. */
+const hydrated = (page: Page) => page.locator('[style*="--mx"]').first().waitFor({ state: 'attached' });
+
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
@@ -110,6 +113,7 @@ test.describe('home', () => {
   test('reveals the secret after three taps on the cat and closes it again', async ({ page }) => {
     const cat = page.locator('#mascot');
     const secret = page.locator('#secret');
+    await hydrated(page);
     await cat.dispatchEvent('click');
     await expect(cat).toHaveAttribute('data-taps', '1');
     await expect(secret).toBeHidden();
@@ -159,6 +163,7 @@ test.describe('home', () => {
 test.describe('navigation', () => {
   test('moves between pages and marks the current one', async ({ page, isMobile }) => {
     await page.goto('/');
+    await hydrated(page);
     const menu = isMobile ? page.locator('#mobile-menu') : page.locator('header nav');
     if (isMobile) {
       await expect(menu).toHaveAttribute('inert', '');
@@ -177,6 +182,7 @@ test.describe('navigation', () => {
   test('closes the phone menu with Escape', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the menu button only exists on small screens');
     await page.goto('/contato.html');
+    await hydrated(page);
     const button = page.locator('#mobile-menu-btn');
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
