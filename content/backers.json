@@ -1,0 +1,65 @@
+{
+  "kicker": "Quem faz acontecer",
+  "title": "Colado no muro",
+  "groups": [
+    {
+      "label": "Patrocinadores confirmados",
+      "size": "l",
+      "items": [
+        {
+          "name": "Vortex",
+          "logo": "/images/backers/vortex.webp",
+          "tier": "Cota Ouro",
+          "size": "l",
+          "url": "https://vortex.security/en/"
+        },
+        {
+          "name": "BugHunt",
+          "logo": "/images/backers/bughunt.svg",
+          "tier": "Cota Prata",
+          "size": "m",
+          "url": "https://bughunt.com.br/"
+        }
+      ]
+    },
+    {
+      "label": "Comunidades apoiadoras",
+      "size": "s",
+      "items": [
+        {
+          "name": "Hack in Brasil",
+          "url": "https://hackinbrasil.com.br/",
+          "logo": "/images/backers/hack-in-brasil.webp",
+          "bg": "#0c0a0e"
+        },
+        {
+          "name": "O Cibernauta",
+          "logo": "/images/backers/o-cibernauta.webp",
+          "url": "https://ocibernauta.com.br/"
+        },
+        {
+          "name": "Menina de Cybersec",
+          "logo": "/images/backers/menina-de-cybersec.webp",
+          "url": "https://www.instagram.com/meninadecybersec"
+        },
+        {
+          "name": "RioCyberSec",
+          "url": "https://riocybersec.com.br/",
+          "logo": "/images/backers/riocybersec.webp",
+          "bg": "#0c0a0e"
+        }
+      ]
+    },
+    {
+      "label": "Produção",
+      "size": "m",
+      "items": [
+        {
+          "name": "Hekate",
+          "logo": "/images/backers/hekate.webp",
+          "size": "m"
+        }
+      ]
+    }
+  ]
+}
