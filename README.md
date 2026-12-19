@@ -30,7 +30,22 @@ Run `npm run mutation` for Stryker mutation testing of the TypeScript modules (`
 
 Run `npm run build` and then `npm run e2e` for the Playwright end-to-end tests. They open the production build in a desktop and a phone viewport and check every page for script errors, broken images and sideways scroll, plus the artwork framing, the menu, the sponsors wall, the countdown and the cat secret. Run `npx playwright install chromium` once, or set `CHROMIUM_PATH` to a browser you already have.
 
-The deployment workflow checks types and runs the suite before building, then runs the end-to-end tests against the build. Mutation testing runs in a parallel job. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 92% for lines, statements and functions, and 72% for branches.
+Run `npm run lint` for Prettier and ESLint (with the Svelte and TypeScript plugins).
+
+### Quality gates
+
+The workflow runs on every push to `main` and on every pull request. The site is only deployed when all of these pass:
+
+| Gate         | Command                       | Requirement                                                 |
+| ------------ | ----------------------------- | ----------------------------------------------------------- |
+| Dependencies | `npm audit --audit-level=low` | no known vulnerabilities                                    |
+| Lint         | `npm run lint`                | no formatting or ESLint errors                              |
+| Types        | `npm run check`               | no svelte-check errors                                      |
+| Unit tests   | `npm run coverage`            | all pass; 92% lines, statements and functions, 72% branches |
+| End-to-end   | `npm run e2e`                 | all pass on desktop and phone against the build             |
+| Mutation     | `npm run mutation`            | mutation score of at least 95%                              |
+
+Raise the minimums in `vitest.config.ts` and `stryker.config.json` as the suite grows; do not lower them to make a change pass. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 92% for lines, statements and functions, and 72% for branches.
 
 ## Unlisted game
 

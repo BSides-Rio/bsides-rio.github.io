@@ -2,12 +2,13 @@ name: Site BSides Rio
 on:
   push:
     branches: [main]
+  pull_request:
   workflow_dispatch:
 permissions:
   contents: read
   actions: read
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
   build:
@@ -19,8 +20,15 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run check
-      - run: npm run coverage
+      # Quality gates: any step below failing blocks the deployment.
+      - name: No known vulnerabilities in dependencies
+        run: npm audit --audit-level=low
+      - name: Formatting and lint rules
+        run: npm run lint
+      - name: Type check
+        run: npm run check
+      - name: Unit tests with coverage minimums (92% lines, statements and functions, 72% branches)
+        run: npm run coverage
       - name: Restore previous game links
         env:
           GH_TOKEN: ${{ github.token }}
@@ -56,9 +64,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run mutation
+      - name: Mutation score of at least 95%
+        run: npm run mutation
   deploy:
-    needs: build
+    needs: [build, mutation]
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
       pages: write
