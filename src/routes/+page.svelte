@@ -1,35 +1,17 @@
 <script lang="ts">
-  import { onDestroy } from 'svelte';
   import { parallax } from '#lib/parallax.ts';
   import { pauseOffscreen } from '#lib/visibility.ts';
-  import { place, spots } from '#lib/art.ts';
+  import { eventDateInWords } from '#lib/event.ts';
   import Scene from '#lib/Scene.svelte';
+  import SecretCat from '#lib/SecretCat.svelte';
   import Countdown from '#lib/Countdown.svelte';
   import WallBand from '#lib/WallBand.svelte';
   import Kicker from '#lib/Kicker.svelte';
   import NeonLink from '#lib/NeonLink.svelte';
   import Backers from '#lib/Backers.svelte';
-  import Terminal from '#lib/Terminal.svelte';
   import ui from '../../content/ui.json';
   import type { PageProps } from './$types';
   let { data }: PageProps = $props();
-  let taps = $state(0);
-  let secret: HTMLDialogElement, timer: ReturnType<typeof setTimeout>;
-  function tap() {
-    clearTimeout(timer);
-    if (++taps === 3) {
-      secret.showModal();
-      taps = 0;
-    }
-    timer = setTimeout(() => (taps = 0), 3000);
-  }
-  onDestroy(() => clearTimeout(timer));
-  const when = new Date(ui.date + 'T12:00:00-03:00').toLocaleDateString('pt-BR', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-    timeZone: 'America/Sao_Paulo',
-  });
 </script>
 
 <svelte:head><title>{data.title}</title></svelte:head>
@@ -45,17 +27,15 @@
           narrowTo={[393, 0, 736, 1600]}
           sizes="(max-aspect-ratio: 3/4) 160vw, 70svh"
         >
-          {#snippet hero()}
-            <button
-              type="button"
-              id="mascot"
-              style={place(spots.cat)}
-              data-taps={taps}
-              data-hint={taps === 1 ? data.firstTap : data.secondTap}
-              onclick={tap}
-              aria-label={data.secretHint}
-              aria-haspopup="dialog"
-            ></button>
+          {#snippet foreground()}
+            <SecretCat
+              catLabel={data.secretHint}
+              firstTap={data.firstTap}
+              secondTap={data.secondTap}
+              title={data.secretTitle}
+              text={data.secretText}
+              closeLabel={data.secretClose}
+            />
           {/snippet}
         </Scene>
       </div>
@@ -65,7 +45,7 @@
       </div>
       <div class="aside">
         <p class="slogan">{data.slogan}</p>
-        <p class="when"><b>{when}</b>{ui.city}</p>
+        <p class="when"><b>{eventDateInWords}</b>{ui.city}</p>
       </div>
       <p class="credit">
         <span class="label">{data.artist.label}</span>
@@ -95,24 +75,12 @@
   </section>
 
   <Backers {...data.backers} />
-
-  <dialog id="secret" bind:this={secret} aria-labelledby="secret-title">
-    <Terminal status="user ▮ decommissioned">
-      <h2 id="secret-title">{data.secretTitle}</h2>
-      <p>{data.secretText}</p>
-      <code>{'BSIDESRJ{h4ck1n4g3m_g3r4_h4ck1n4g3m}'}</code>
-      <form method="dialog"><button class="close">{data.secretClose}</button></form>
-    </Terminal>
-  </dialog>
 </main>
 
 <style lang="scss">
-  /* The whole artwork fits the first screen, blended into a blurred copy of itself.
-     On phones it fills the screen and a short scroll slides across it. */
   .stage {
-    /* Width of the artwork at full stage height, and of the column left on each side of it. */
-    --art: calc((100svh - var(--bar)) * 0.7056);
-    --col: calc((100vw - var(--art)) / 2 - var(--edge) - 36px);
+    --art-width: calc((100svh - var(--bar)) * 0.7056);
+    --side-column: calc((100vw - var(--art-width)) / 2 - var(--edge) - 36px);
     position: relative;
     height: calc(100svh - var(--bar));
     overflow: hidden;
@@ -132,7 +100,7 @@
     top: 0;
     bottom: 0;
     left: 50%;
-    width: var(--art);
+    width: var(--art-width);
     translate: -50% 0;
     box-shadow: 0 0 80px 20px #050b08cc;
   }
@@ -141,7 +109,7 @@
     position: absolute;
     z-index: 2;
     top: 50%;
-    width: var(--col);
+    width: var(--side-column);
     translate: 0 -50%;
     pointer-events: none;
   }
@@ -154,10 +122,7 @@
   }
   h1 {
     margin: 0;
-    font:
-      400 clamp(44px, calc(var(--col) / 2.75), 168px) / 0.9 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(44px, calc(var(--side-column) / 2.75), 168px) / 0.9 var(--display);
     letter-spacing: -0.02em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -189,15 +154,13 @@
     color: var(--ink);
     border: 3px solid var(--ink);
     box-shadow: 5px 5px 0 var(--ink);
-    font:
-      clamp(16px, calc(var(--col) / 11), 34px) / 1.15 Marker,
-      cursive;
+    font: clamp(16px, calc(var(--side-column) / 11), 34px) / 1.15 var(--hand);
     text-transform: uppercase;
     transform: rotate(-2deg);
   }
   .when {
     margin: 28px 0 0;
-    font: 700 clamp(12px, calc(var(--col) / 24), 16px) / 1.5 var(--mono);
+    font: 700 clamp(12px, calc(var(--side-column) / 24), 16px) / 1.5 var(--mono);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--neon);
@@ -205,10 +168,7 @@
   }
   .when b {
     display: block;
-    font:
-      400 clamp(22px, calc(var(--col) / 9), 44px) / 1.05 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(22px, calc(var(--side-column) / 9), 44px) / 1.05 var(--display);
     letter-spacing: 0.02em;
     color: var(--paper);
   }
@@ -242,7 +202,6 @@
   .credit a:focus-visible span {
     color: var(--amber);
   }
-  /* Narrower than 5:4 there is no room beside the artwork: it fills the stage, text on top. */
   @media (max-aspect-ratio: 5 / 4) {
     .stage::before {
       content: none;
@@ -261,7 +220,7 @@
       pointer-events: none;
       background:
         linear-gradient(#050b08e6, transparent 36%), linear-gradient(0deg, #050b08b3, transparent 16%);
-      opacity: calc(1 - var(--p, 0) * 0.75);
+      opacity: calc(1 - var(--scroll-progress, 0) * 0.75);
     }
     .title-card,
     .aside {
@@ -270,8 +229,8 @@
       width: auto;
       translate: none;
       text-align: left;
-      opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
-      transform: translateY(calc(var(--p, 0) * -120px));
+      opacity: clamp(0, 1 - var(--scroll-progress, 0) * 3.2, 1);
+      transform: translateY(calc(var(--scroll-progress, 0) * -120px));
     }
     .title-card {
       top: 18px;
@@ -302,7 +261,6 @@
       display: none;
     }
   }
-  /* Phones: the artwork is wider than the screen, so a short scroll slides across it. */
   @media (max-aspect-ratio: 2 / 3) {
     .hero {
       position: relative;
@@ -322,35 +280,6 @@
       top: 0;
     }
   }
-  #mascot {
-    position: absolute;
-    min-width: 44px;
-    min-height: 44px;
-    border-radius: 40%;
-    pointer-events: auto;
-    cursor: pointer;
-  }
-  #mascot:focus-visible {
-    outline: 3px solid var(--amber);
-    outline-offset: 4px;
-  }
-  #mascot[data-taps='1']::after,
-  #mascot[data-taps='2']::after {
-    content: attr(data-hint);
-    position: absolute;
-    bottom: 100%;
-    left: 50%;
-    translate: -50% -8px;
-    padding: 6px 12px;
-    white-space: nowrap;
-    background: var(--paper);
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    border-radius: 18px;
-    font:
-      16px/1.2 Marker,
-      cursive;
-  }
   .signal {
     padding: clamp(48px, 8vw, 120px) var(--edge) clamp(24px, 4vw, 56px);
   }
@@ -360,24 +289,19 @@
     margin-inline: auto;
     text-align: center;
   }
-  .news :global(p) {
-    margin-inline: auto;
-  }
   .news .links {
     justify-content: center;
   }
   .news :global(h2) {
     margin: 0 0 18px;
-    font:
-      400 clamp(44px, 6vw, 92px) / 0.95 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(44px, 6vw, 92px) / 0.95 var(--display);
     text-transform: uppercase;
     color: var(--paper);
     text-shadow: 3px 4px 0 var(--ink);
   }
   .news :global(p) {
     max-width: 52ch;
+    margin-inline: auto;
     font-size: clamp(17px, 1.3vw, 20px);
   }
   .links {
@@ -385,47 +309,6 @@
     flex-wrap: wrap;
     gap: 14px;
     margin-top: 28px;
-  }
-  dialog {
-    width: min(560px, calc(100vw - 32px));
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-  }
-  dialog::backdrop {
-    background: #020604d9;
-    backdrop-filter: blur(4px);
-  }
-  dialog h2 {
-    margin: 0 0 8px;
-    font:
-      400 clamp(30px, 4vw, 44px) / 1 Anton,
-      Impact,
-      sans-serif;
-    text-transform: uppercase;
-    color: var(--paper);
-  }
-  dialog code {
-    display: block;
-    margin: 16px 0;
-    padding: 10px 12px;
-    background: #1a0604;
-    border: 1px dashed var(--led);
-    overflow-wrap: anywhere;
-  }
-  .close {
-    min-height: 44px;
-    padding: 8px 16px;
-    border: 2px solid var(--led);
-    font: 700 14px/1 var(--mono);
-    color: var(--led);
-    text-transform: uppercase;
-  }
-  .close:hover,
-  .close:focus-visible {
-    background: var(--led);
-    color: var(--ink);
   }
   @media (prefers-reduced-motion: no-preference) {
     .title-card :global(.kicker),

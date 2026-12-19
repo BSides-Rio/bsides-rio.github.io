@@ -9,7 +9,6 @@ export function load() {
     art: string;
     artist: { label: string; name: string; handle: string; url: string };
     wall: string[];
-    mascot: string;
     firstTap: string;
     secondTap: string;
     secretHint: string;

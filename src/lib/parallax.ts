@@ -1,67 +1,67 @@
 export type ParallaxOptions = { sticky?: boolean };
 
-const clamp = (value: number) => Math.max(-1, Math.min(1, value));
+const PROPERTIES = ['--scroll-progress', '--viewport-offset', '--pointer-x', '--pointer-y'];
 
-/**
- * Publishes pointer and scroll position as CSS custom properties on `node`:
- * --mx and --my follow the mouse (-1 to 1), --v is the vertical position of the node in
- * the viewport (-1 to 1) and, for a sticky stage, --p is the scroll progress through it (0 to 1).
- */
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(max, value));
+const fromCenter = (position: number, size: number) => clamp((position / (size || 1)) * 2 - 1, -1, 1);
+
 export function parallax(node: HTMLElement, options: ParallaxOptions = {}) {
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  let frame = 0,
-    mx = 0,
-    my = 0;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  let scheduledFrame = 0,
+    pointerX = 0,
+    pointerY = 0;
 
-  function paint() {
-    frame = 0;
-    if (reduced.matches) {
-      for (const name of ['--p', '--v', '--mx', '--my']) node.style.removeProperty(name);
+  function publish() {
+    scheduledFrame = 0;
+    if (reducedMotion.matches) {
+      for (const property of PROPERTIES) node.style.removeProperty(property);
       return;
     }
     const rect = node.getBoundingClientRect();
-    const height = innerHeight || 1;
+    const viewportHeight = innerHeight || 1;
     if (options.sticky) {
-      const span = rect.height - height;
-      const progress = span > 0 ? Math.max(0, Math.min(1, -rect.top / span)) : 0;
-      node.style.setProperty('--p', progress.toFixed(4));
-      node.style.setProperty('--v', (progress * 2 - 1).toFixed(4));
-    } else if (rect.bottom > 0 && rect.top < height) {
-      const offset = rect.top + rect.height / 2 - height / 2;
-      node.style.setProperty('--v', clamp(offset / (height / 2 + rect.height / 2)).toFixed(4));
+      const scrollableDistance = rect.height - viewportHeight;
+      const progress = scrollableDistance > 0 ? clamp(-rect.top / scrollableDistance, 0, 1) : 0;
+      node.style.setProperty('--scroll-progress', progress.toFixed(4));
+      node.style.setProperty('--viewport-offset', (progress * 2 - 1).toFixed(4));
+    } else if (rect.bottom > 0 && rect.top < viewportHeight) {
+      const distanceBetweenCenters = rect.top + rect.height / 2 - viewportHeight / 2;
+      const distanceUntilOffscreen = viewportHeight / 2 + rect.height / 2;
+      const offset = clamp(distanceBetweenCenters / distanceUntilOffscreen, -1, 1);
+      node.style.setProperty('--viewport-offset', offset.toFixed(4));
     }
-    node.style.setProperty('--mx', mx.toFixed(3));
-    node.style.setProperty('--my', my.toFixed(3));
+    node.style.setProperty('--pointer-x', pointerX.toFixed(3));
+    node.style.setProperty('--pointer-y', pointerY.toFixed(3));
   }
   function schedule() {
-    if (!frame) frame = requestAnimationFrame(paint);
+    if (!scheduledFrame) scheduledFrame = requestAnimationFrame(publish);
   }
-  function move(event: PointerEvent) {
-    if (event.pointerType !== 'mouse' || reduced.matches) return;
-    mx = clamp((event.clientX / (innerWidth || 1)) * 2 - 1);
-    my = clamp((event.clientY / (innerHeight || 1)) * 2 - 1);
+  function followMouse(event: PointerEvent) {
+    if (event.pointerType !== 'mouse' || reducedMotion.matches) return;
+    pointerX = fromCenter(event.clientX, innerWidth);
+    pointerY = fromCenter(event.clientY, innerHeight);
     schedule();
   }
-  function leave() {
-    mx = my = 0;
+  function recenter() {
+    pointerX = pointerY = 0;
     schedule();
   }
 
-  window.addEventListener('pointermove', move, { passive: true });
-  document.documentElement.addEventListener('pointerleave', leave);
+  window.addEventListener('pointermove', followMouse, { passive: true });
+  document.documentElement.addEventListener('pointerleave', recenter);
   window.addEventListener('scroll', schedule, { passive: true });
   window.addEventListener('resize', schedule);
-  reduced.addEventListener?.('change', schedule);
-  paint();
+  reducedMotion.addEventListener?.('change', schedule);
+  publish();
 
   return {
     destroy() {
-      cancelAnimationFrame(frame);
-      window.removeEventListener('pointermove', move);
-      document.documentElement.removeEventListener('pointerleave', leave);
+      cancelAnimationFrame(scheduledFrame);
+      window.removeEventListener('pointermove', followMouse);
+      document.documentElement.removeEventListener('pointerleave', recenter);
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
-      reduced.removeEventListener?.('change', schedule);
+      reducedMotion.removeEventListener?.('change', schedule);
     },
   };
 }

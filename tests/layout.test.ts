@@ -46,7 +46,7 @@ describe('Layout', () => {
   it('wraps pages with the header, the skip link, the current page and the footer', () => {
     layout();
     expect(target.querySelector('.site > .skip')).not.toBeNull();
-    expect(target.querySelector('#conteudo main')?.textContent).toBe('Test');
+    expect(target.querySelector('#content main')?.textContent).toBe('Test');
     expect(target.querySelector('header [aria-current="page"]')?.getAttribute('href')).toBe(
       '/contato.html',
     );

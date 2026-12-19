@@ -1,12 +1,9 @@
-/** Official BSides Rio artwork (event produced by Hekate), split into depth layers by scripts/art-layers.py. */
-export const W = 1129;
-export const H = 1600;
+export const ART_WIDTH = 1129;
+export const ART_HEIGHT = 1600;
 
-/** A region of the artwork in its native pixels: x, y, width, height. */
 export type Rect = readonly [x: number, y: number, width: number, height: number];
-export const FULL: Rect = [0, 0, W, H];
+export const WHOLE_ART: Rect = [0, 0, ART_WIDTH, ART_HEIGHT];
 
-/** Back to front. Depth 1 moves the most. */
 export const layers = [
   { name: 'sky', depth: 0.08 },
   { name: 'street', depth: 0.35 },
@@ -15,7 +12,6 @@ export const layers = [
 ] as const;
 export type Layer = (typeof layers)[number]['name'];
 
-/** Framings of the artwork reused across pages. */
 export const spots = {
   schedule: [250, 90, 520, 650],
   speakers: [460, 520, 440, 640],
@@ -29,7 +25,6 @@ export type Spot = keyof typeof spots;
 
 export type Effect = { kind: string; layer: Layer; rect: Rect };
 
-/** Light and motion painted over details of the artwork, attached to the layer they belong to. */
 export const effects: Effect[] = [
   { kind: 'fireflies', layer: 'sky', rect: [360, 190, 280, 260] },
   { kind: 'neon', layer: 'facade', rect: [300, 376, 54, 364] },
@@ -50,12 +45,10 @@ export const effects: Effect[] = [
 
 const percent = (value: number, total: number) => +((value / total) * 100).toFixed(3) + '%';
 
-/** Absolute position, in percent of the artwork, for an element covering `rect`. */
 export function place([x, y, width, height]: Rect) {
-  return `left:${percent(x, W)};top:${percent(y, H)};width:${percent(width, W)};height:${percent(height, H)}`;
+  return `left:${percent(x, ART_WIDTH)};top:${percent(y, ART_HEIGHT)};width:${percent(width, ART_WIDTH)};height:${percent(height, ART_HEIGHT)}`;
 }
 
-/** CSS custom properties that describe a framing for Scene. */
-export function frame(prefix: string, [x, y, width, height]: Rect) {
-  return `--${prefix}x:${x};--${prefix}y:${y};--${prefix}w:${width};--${prefix}h:${height};`;
+export function framingProperties(prefix: string, [x, y, width, height]: Rect) {
+  return `--${prefix}-x:${x};--${prefix}-y:${y};--${prefix}-width:${width};--${prefix}-height:${height};`;
 }

@@ -9,8 +9,7 @@ const pages = [
   ['/404.html', 'Sinal perdido'],
 ] as const;
 
-/** Collects script errors and failed requests while a page is in use. */
-function watch(page: Page) {
+function collectProblems(page: Page) {
   const problems: string[] = [];
   page.on('pageerror', (error) => problems.push(error.message));
   page.on('console', (message) => {
@@ -20,15 +19,15 @@ function watch(page: Page) {
   return problems;
 }
 
-/** Waits for Svelte to hydrate: the parallax action has published its first values. */
-const hydrated = (page: Page) => page.locator('[style*="--mx"]').first().waitFor({ state: 'attached' });
+const waitForHydration = (page: Page) =>
+  page.locator('[style*="--pointer-x"]').first().waitFor({ state: 'attached' });
 
 const overflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 for (const [path, heading] of pages) {
   test(`${path} renders without errors, broken images or sideways scroll`, async ({ page }) => {
-    const problems = watch(page);
+    const problems = collectProblems(page);
     const response = await page.goto(path);
     expect(response?.status()).toBe(200);
     await expect(page.locator('h1')).toHaveText(heading, { ignoreCase: true });
@@ -47,6 +46,14 @@ for (const [path, heading] of pages) {
     expect(problems).toEqual([]);
   });
 }
+
+test('allows inline scripts only by hash in the content security policy', async ({ page }) => {
+  await page.goto('/');
+  const policy = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
+  expect(policy).toContain("default-src 'self'");
+  expect(policy).toContain("object-src 'none'");
+  expect(policy).toMatch(/script-src 'self' 'sha256-[^']+'(;|$)/);
+});
 
 test.describe('home', () => {
   test.beforeEach(({ page }) => page.goto('/'));
@@ -82,7 +89,9 @@ test.describe('home', () => {
     await expect(page.locator('.title-card h1')).toBeInViewport({ ratio: 1 });
     const progress = () =>
       page.evaluate(() =>
-        parseFloat(document.querySelector<HTMLElement>('.hero')!.style.getPropertyValue('--p')),
+        parseFloat(
+          document.querySelector<HTMLElement>('.hero')!.style.getPropertyValue('--scroll-progress'),
+        ),
       );
     expect(await progress()).toBe(0);
     await page.evaluate(() => window.scrollTo(0, document.querySelector('.hero')!.scrollHeight));
@@ -98,14 +107,14 @@ test.describe('home', () => {
     const style = await page.evaluate(
       () => document.querySelector<HTMLElement>('.hero')!.getAttribute('style') ?? '',
     );
-    expect(style).not.toContain('--p');
+    expect(style).not.toContain('--scroll-progress');
     await expect(page.locator('.hero .stage')).toHaveCSS('position', 'relative');
   });
 
   test('reveals the secret after three taps on the cat and closes it again', async ({ page }) => {
     const cat = page.locator('#mascot');
     const secret = page.locator('#secret');
-    await hydrated(page);
+    await waitForHydration(page);
     await cat.dispatchEvent('click');
     await expect(cat).toHaveAttribute('data-taps', '1');
     await expect(secret).toBeHidden();
@@ -155,7 +164,7 @@ test.describe('home', () => {
 test.describe('navigation', () => {
   test('moves between pages and marks the current one', async ({ page, isMobile }) => {
     await page.goto('/');
-    await hydrated(page);
+    await waitForHydration(page);
     const menu = isMobile ? page.locator('#mobile-menu') : page.locator('header nav');
     if (isMobile) {
       await expect(menu).toHaveAttribute('inert', '');
@@ -174,7 +183,7 @@ test.describe('navigation', () => {
   test('closes the phone menu with Escape', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'the menu button only exists on small screens');
     await page.goto('/contato.html');
-    await hydrated(page);
+    await waitForHydration(page);
     const button = page.locator('#mobile-menu-btn');
     await button.click();
     await expect(button).toHaveAttribute('aria-expanded', 'true');
@@ -191,7 +200,7 @@ test.describe('navigation', () => {
     await expect(skip).toBeFocused();
     await expect(skip).toBeInViewport();
     await page.keyboard.press('Enter');
-    await expect(page).toHaveURL(/#conteudo$/);
+    await expect(page).toHaveURL(/#content$/);
   });
 
   test('keeps the archive buttons on one line and opens the 2026 archive', async ({ page, isMobile }) => {

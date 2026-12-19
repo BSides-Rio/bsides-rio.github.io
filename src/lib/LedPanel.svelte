@@ -48,10 +48,7 @@
     background: #1a0b08;
     color: #f1d9b5;
     text-align: center;
-    font:
-      400 clamp(22px, 3vw, 40px) / 1 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(22px, 3vw, 40px) / 1 var(--display);
     letter-spacing: 0.3em;
     text-transform: uppercase;
     border-radius: 0 0 10px 10px;

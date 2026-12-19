@@ -36,10 +36,7 @@
   }
   h1 {
     margin: 0 0 28px;
-    font:
-      400 clamp(52px, 8vw, 124px) / 0.92 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(52px, 8vw, 124px) / 0.92 var(--display);
     text-transform: uppercase;
     color: var(--sign);
     text-shadow:

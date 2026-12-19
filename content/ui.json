@@ -5,6 +5,10 @@
     ["Palestrantes", "/speakers.html"],
     ["Contato", "/contato.html"]
   ],
+  "description": "BSides Rio de Janeiro 2027: conferência de segurança da informação feita pela comunidade.",
+  "skipToContent": "Pular para o conteúdo",
+  "opensInNewTab": "abre em nova aba",
+  "logo": "BSidesRJ Logo",
   "menu": "Menu principal",
   "archives": "Edições anteriores",
   "copyright": "© 2025 - 2027 | BSides Rio de Janeiro - Todos os direitos reservados.",

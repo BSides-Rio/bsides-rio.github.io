@@ -1,7 +1,16 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { advance, goals, move, newGame, playerY, step, type Game } from '../src/lib/game/engine.ts';
-import { FULL, H, W, effects, frame, layers, place, spots } from '../src/lib/art.ts';
+import {
+  WHOLE_ART,
+  ART_HEIGHT,
+  ART_WIDTH,
+  effects,
+  framingProperties,
+  layers,
+  place,
+  spots,
+} from '../src/lib/art.ts';
 import { parallax } from '../src/lib/parallax.ts';
 import { pauseOffscreen } from '../src/lib/visibility.ts';
 import { readPage } from '../src/lib/server/content.ts';
@@ -14,8 +23,7 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-/** A running game at the start of `level`. */
-function at(level = 0) {
+function runningGameAtLevel(level = 0) {
   const game = newGame();
   advance(game);
   game.level = level;
@@ -38,7 +46,7 @@ describe('arcade engine details', () => {
   });
 
   it('faces the direction of the last move and keeps it when standing still', () => {
-    const game = at();
+    const game = runningGameAtLevel();
     move(game, 200);
     expect(game.facing).toBe(1);
     move(game, 60);
@@ -48,7 +56,7 @@ describe('arcade engine details', () => {
   });
 
   it('fades the hit flash down to zero', () => {
-    const game = at();
+    const game = runningGameAtLevel();
     game.flash = 0.38;
     step(game, 0.1);
     expect(game.flash).toBeCloseTo(0.28, 10);
@@ -57,11 +65,11 @@ describe('arcade engine details', () => {
   });
 
   it('swings the boss with the stage pace and feints only at the last stop', () => {
-    const calm = at(0);
+    const calm = runningGameAtLevel(0);
     step(calm, 0.1);
     expect(calm.angle).toBeCloseTo(0.1 * 1.85 * 0.9, 10);
     expect(calm.boss).toBeCloseTo(120 + 93 * Math.sin(0.1 * 1.85 * 0.9), 10);
-    const last = at(4);
+    const last = runningGameAtLevel(4);
     step(last, 0.1);
     const angle = 0.1 * 3.1 * 0.9;
     expect(last.angle).toBeCloseTo(angle, 10);
@@ -69,7 +77,7 @@ describe('arcade engine details', () => {
   });
 
   it('drops on the beat, on a steady interval outside Madureira', () => {
-    const game = at(0);
+    const game = runningGameAtLevel(0);
     game.nextDrop = 0.5;
     step(game, 0.5);
     expect(game.drops).toHaveLength(1);
@@ -77,7 +85,7 @@ describe('arcade engine details', () => {
   });
 
   it('only sets a trap below the trap chance of the stage', () => {
-    const game = at(0);
+    const game = runningGameAtLevel(0);
     game.serial = 4;
     game.nextDrop = 0;
     step(game, 0.01, () => 0.38);
@@ -89,14 +97,14 @@ describe('arcade engine details', () => {
   });
 
   it('drifts drops with the sea breeze at the beach', () => {
-    const game = at(2);
+    const game = runningGameAtLevel(2);
     const coin = drop(game, 120, 80);
     step(game, 0.05);
     expect(coin.x).toBeCloseTo(120 + 0.05 * Math.sin(0.15) * 35, 10);
   });
 
   it('catches a drop on the edge of the basket and misses one beside it', () => {
-    const game = at();
+    const game = runningGameAtLevel();
     drop(game, game.player + 23, playerY + 17);
     step(game, 0);
     expect(game.recovered).toBe(1);
@@ -107,7 +115,7 @@ describe('arcade engine details', () => {
   });
 
   it('explains each hit: shield, lost life or points', () => {
-    const game = at();
+    const game = runningGameAtLevel();
     game.shielded = true;
     drop(game, game.player, playerY, true);
     step(game, 0);
@@ -118,7 +126,7 @@ describe('arcade engine details', () => {
   });
 
   it('keeps other drops falling after a catch and clears the screen when the stage ends', () => {
-    const game = at();
+    const game = runningGameAtLevel();
     drop(game, game.player, playerY);
     const falling = drop(game, 20, 100);
     step(game, 0);
@@ -131,7 +139,7 @@ describe('arcade engine details', () => {
   });
 
   it('breaks the streak only when a coin goes past the ground', () => {
-    const game = at();
+    const game = runningGameAtLevel();
     game.streak = 3;
     const grounded = drop(game, 20, 355);
     drop(game, 20, 200);
@@ -148,9 +156,11 @@ describe('arcade engine details', () => {
 
 describe('artwork map', () => {
   it('frames the whole artwork by default', () => {
-    expect(FULL).toEqual([0, 0, W, H]);
-    expect(place(FULL)).toBe('left:0%;top:0%;width:100%;height:100%');
-    expect(frame('a', FULL)).toBe('--ax:0;--ay:0;--aw:1129;--ah:1600;');
+    expect(WHOLE_ART).toEqual([0, 0, ART_WIDTH, ART_HEIGHT]);
+    expect(place(WHOLE_ART)).toBe('left:0%;top:0%;width:100%;height:100%');
+    expect(framingProperties('from', WHOLE_ART)).toBe(
+      '--from-x:0;--from-y:0;--from-width:1129;--from-height:1600;',
+    );
   });
 
   it('keeps every effect and focus area inside the artwork and styled', () => {
@@ -170,8 +180,8 @@ describe('artwork map', () => {
       expect(h).toBeGreaterThan(0);
       expect(x).toBeGreaterThanOrEqual(0);
       expect(y).toBeGreaterThanOrEqual(0);
-      expect(x + w).toBeLessThanOrEqual(W);
-      expect(y + h).toBeLessThanOrEqual(H);
+      expect(x + w).toBeLessThanOrEqual(ART_WIDTH);
+      expect(y + h).toBeLessThanOrEqual(ART_HEIGHT);
     }
   });
 });
@@ -202,14 +212,14 @@ describe('parallax details', () => {
     const action = parallax(node);
     pointer(250, 600);
     vi.advanceTimersByTime(20);
-    expect(read(node, '--mx')).toBe('-0.500');
-    expect(read(node, '--my')).toBe('0.500');
+    expect(read(node, '--pointer-x')).toBe('-0.500');
+    expect(read(node, '--pointer-y')).toBe('0.500');
     vi.stubGlobal('innerWidth', 0);
     vi.stubGlobal('innerHeight', 0);
     pointer(0.75, 0.25);
     vi.advanceTimersByTime(20);
-    expect(read(node, '--mx')).toBe('0.500');
-    expect(read(node, '--my')).toBe('-0.500');
+    expect(read(node, '--pointer-x')).toBe('0.500');
+    expect(read(node, '--pointer-y')).toBe('-0.500');
     action.destroy();
   });
 
@@ -217,7 +227,7 @@ describe('parallax details', () => {
     motion();
     const { node } = stage(new DOMRect(0, 0, 1000, 800));
     const action = parallax(node, { sticky: true });
-    expect(read(node, '--p')).toBe('0.0000');
+    expect(read(node, '--scroll-progress')).toBe('0.0000');
     action.destroy();
   });
 
@@ -230,7 +240,7 @@ describe('parallax details', () => {
     motion();
     const { node } = stage(rect);
     const action = parallax(node);
-    expect(read(node, '--v')).toBe('');
+    expect(read(node, '--viewport-offset')).toBe('');
     action.destroy();
   });
 
@@ -242,17 +252,17 @@ describe('parallax details', () => {
     expect(listen).toHaveBeenCalledWith('pointermove', expect.any(Function), { passive: true });
     expect(listen).toHaveBeenCalledWith('scroll', expect.any(Function), { passive: true });
     const frames = vi.spyOn(window, 'requestAnimationFrame');
-    expect(read(node, '--v')).toBe('0.0000');
+    expect(read(node, '--viewport-offset')).toBe('0.0000');
     box.mockReturnValue(new DOMRect(0, 500, 1000, 400));
     window.dispatchEvent(new Event('scroll'));
     window.dispatchEvent(new Event('scroll'));
     expect(frames).toHaveBeenCalledTimes(1);
     vi.advanceTimersByTime(20);
-    expect(read(node, '--v')).toBe('0.5000');
+    expect(read(node, '--viewport-offset')).toBe('0.5000');
     box.mockReturnValue(new DOMRect(0, 200, 1000, 400));
     window.dispatchEvent(new Event('resize'));
     vi.advanceTimersByTime(20);
-    expect(read(node, '--v')).toBe('0.0000');
+    expect(read(node, '--viewport-offset')).toBe('0.0000');
     action.destroy();
   });
 
@@ -266,7 +276,8 @@ describe('parallax details', () => {
     query.matches = true;
     repaint();
     vi.advanceTimersByTime(20);
-    for (const name of ['--p', '--v', '--mx', '--my']) expect(read(node, name)).toBe('');
+    for (const name of ['--scroll-progress', '--viewport-offset', '--pointer-x', '--pointer-y'])
+      expect(read(node, name)).toBe('');
     action.destroy();
     expect(query.removeEventListener).toHaveBeenCalledWith('change', repaint);
   });

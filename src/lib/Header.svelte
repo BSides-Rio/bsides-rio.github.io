@@ -31,7 +31,7 @@
 
 <header class="site-header">
   <a class="brand" href="/">
-    <img src="/images/logo-rio.webp" alt="BSidesRJ Logo" width="300" height="134" />
+    <img src="/images/logo-rio.webp" alt={ui.logo} width="300" height="134" />
   </a>
   <nav aria-label={ui.menu}>{@render links()}</nav>
   <button

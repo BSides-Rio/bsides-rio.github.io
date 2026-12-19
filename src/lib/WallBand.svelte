@@ -36,9 +36,7 @@
   }
   span {
     padding-right: 0.4em;
-    font:
-      clamp(26px, 4vw, 54px) / 1.15 Marker,
-      cursive;
+    font: clamp(26px, 4vw, 54px) / 1.15 var(--hand);
     text-transform: uppercase;
     color: var(--wall-ink);
     letter-spacing: 0.02em;

@@ -44,14 +44,14 @@ describe('parallax', () => {
     const action = parallax(node);
     mouse(1000, 0);
     vi.advanceTimersByTime(20);
-    expect(value(node, '--mx')).toBe(1);
-    expect(value(node, '--my')).toBe(-1);
+    expect(value(node, '--pointer-x')).toBe(1);
+    expect(value(node, '--pointer-y')).toBe(-1);
     mouse(0, 800, 'touch');
     vi.advanceTimersByTime(20);
-    expect(value(node, '--mx')).toBe(1);
+    expect(value(node, '--pointer-x')).toBe(1);
     document.documentElement.dispatchEvent(new Event('pointerleave'));
     vi.advanceTimersByTime(20);
-    expect(value(node, '--mx')).toBe(0);
+    expect(value(node, '--pointer-x')).toBe(0);
     action.destroy();
   });
 
@@ -59,7 +59,7 @@ describe('parallax', () => {
     motion(false);
     const node = stage(new DOMRect(0, 600, 1000, 400));
     const action = parallax(node);
-    expect(value(node, '--v')).toBeCloseTo(0.667, 2);
+    expect(value(node, '--viewport-offset')).toBeCloseTo(0.667, 2);
     action.destroy();
   });
 
@@ -67,8 +67,8 @@ describe('parallax', () => {
     motion(false);
     const node = stage(new DOMRect(0, -800, 1000, 2400));
     const action = parallax(node, { sticky: true });
-    expect(value(node, '--p')).toBe(0.5);
-    expect(value(node, '--v')).toBe(0);
+    expect(value(node, '--scroll-progress')).toBe(0.5);
+    expect(value(node, '--viewport-offset')).toBe(0);
     action.destroy();
   });
 
@@ -76,14 +76,14 @@ describe('parallax', () => {
     const { query, listeners } = motion(false);
     const node = stage(new DOMRect(0, -800, 1000, 2400));
     const action = parallax(node, { sticky: true });
-    expect(node.style.getPropertyValue('--p')).not.toBe('');
+    expect(node.style.getPropertyValue('--scroll-progress')).not.toBe('');
     query.matches = true;
     listeners.forEach((fn) => fn());
     vi.advanceTimersByTime(20);
     mouse(500, 400);
     vi.advanceTimersByTime(20);
-    expect(node.style.getPropertyValue('--p')).toBe('');
-    expect(node.style.getPropertyValue('--mx')).toBe('');
+    expect(node.style.getPropertyValue('--scroll-progress')).toBe('');
+    expect(node.style.getPropertyValue('--pointer-x')).toBe('');
     action.destroy();
     expect(listeners.size).toBe(0);
   });
@@ -91,17 +91,17 @@ describe('parallax', () => {
 
 describe('Scene', () => {
   it('stacks every layer with its effects and frames the requested spot', async () => {
-    const hero = createRawSnippet(() => ({ render: () => '<button id="spot"></button>' }));
+    const foreground = createRawSnippet(() => ({ render: () => '<button id="spot"></button>' }));
     const scene = mount(Scene, {
       target: document.body,
-      props: { from: spots.cat, to: spots.contact, label: 'Arte', hero },
+      props: { from: spots.cat, to: spots.contact, label: 'Arte', foreground },
     });
     flushSync();
     const root = document.querySelector<HTMLElement>('.scene')!;
     expect(root.getAttribute('role')).toBe('img');
-    expect(root.style.getPropertyValue('--ax')).toBe(String(spots.cat[0]));
-    expect(root.style.getPropertyValue('--bw')).toBe(String(spots.contact[2]));
-    expect(root.style.getPropertyValue('--naw')).toBe(String(spots.cat[2]));
+    expect(root.style.getPropertyValue('--from-x')).toBe(String(spots.cat[0]));
+    expect(root.style.getPropertyValue('--to-width')).toBe(String(spots.contact[2]));
+    expect(root.style.getPropertyValue('--narrow-from-width')).toBe(String(spots.cat[2]));
     expect([...document.querySelectorAll('.layer img')].map((img) => img.getAttribute('src'))).toEqual(
       layers.map((layer) => '/images/hekate/' + layer.name + '.webp'),
     );

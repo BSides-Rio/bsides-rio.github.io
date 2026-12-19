@@ -1,35 +1,33 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { FULL, H, W, frame, layers, type Rect } from './art.ts';
+  import { WHOLE_ART, ART_HEIGHT, ART_WIDTH, framingProperties, layers, type Rect } from './art.ts';
   import SceneFx from './SceneFx.svelte';
 
   let {
-    from = FULL,
+    from = WHOLE_ART,
     to = from,
     narrowFrom = from,
     narrowTo = to,
     label,
     priority = false,
     sizes = '100vw',
-    hero,
+    foreground,
   }: {
-    /** Framing at the start of the scroll, or the only framing. */
     from?: Rect;
-    /** Framing at the end of a sticky scroll (--p = 1). */
     to?: Rect;
-    /** Framings used when the scene is narrower than the artwork itself (phones in portrait). */
     narrowFrom?: Rect;
     narrowTo?: Rect;
-    /** Accessible description; without it the scene is decorative. */
     label?: string;
     priority?: boolean;
     sizes?: string;
-    /** Content placed on the front layer, in artwork coordinates. */
-    hero?: Snippet;
+    foreground?: Snippet;
   } = $props();
 
   const style = $derived(
-    frame('a', from) + frame('b', to) + frame('na', narrowFrom) + frame('nb', narrowTo),
+    framingProperties('from', from) +
+      framingProperties('to', to) +
+      framingProperties('narrow-from', narrowFrom) +
+      framingProperties('narrow-to', narrowTo),
   );
   const source = (name: string, suffix = '') => `/images/hekate/${name}${suffix}.webp`;
 </script>
@@ -41,23 +39,23 @@
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
 >
-  <div class="canvas" style:--art-w={W} style:--art-h={H}>
+  <div class="canvas" style:--art-width={ART_WIDTH} style:--art-height={ART_HEIGHT}>
     {#each layers as layer (layer.name)}
-      <div class="layer {layer.name}" style:--d={layer.depth}>
+      <div class="layer {layer.name}" style:--depth={layer.depth}>
         <img
           src={source(layer.name)}
           srcset="{source(layer.name, '-640')} 640w, {source(layer.name)} 1129w"
           {sizes}
           alt=""
-          width={W}
-          height={H}
+          width={ART_WIDTH}
+          height={ART_HEIGHT}
           decoding="async"
           loading={priority ? 'eager' : 'lazy'}
           fetchpriority={priority ? 'high' : 'auto'}
           draggable="false"
         />
         <SceneFx layer={layer.name} />
-        {#if layer.name === 'hero'}{@render hero?.()}{/if}
+        {#if layer.name === 'hero'}{@render foreground?.()}{/if}
       </div>
     {/each}
   </div>
@@ -72,41 +70,55 @@
     background: var(--night);
   }
   .canvas {
-    --fx: calc(var(--ax) + (var(--bx) - var(--ax)) * var(--p, 0));
-    --fy: calc(var(--ay) + (var(--by) - var(--ay)) * var(--p, 0));
-    --fw: calc(var(--aw) + (var(--bw) - var(--aw)) * var(--p, 0));
-    --fh: calc(var(--ah) + (var(--bh) - var(--ah)) * var(--p, 0));
-    --s: max(100cqw / var(--fw), 100cqh / var(--fh));
+    --frame-x: calc(var(--from-x) + (var(--to-x) - var(--from-x)) * var(--scroll-progress, 0));
+    --frame-y: calc(var(--from-y) + (var(--to-y) - var(--from-y)) * var(--scroll-progress, 0));
+    --frame-width: calc(
+      var(--from-width) + (var(--to-width) - var(--from-width)) * var(--scroll-progress, 0)
+    );
+    --frame-height: calc(
+      var(--from-height) + (var(--to-height) - var(--from-height)) * var(--scroll-progress, 0)
+    );
+    --scale: max(100cqw / var(--frame-width), 100cqh / var(--frame-height));
     position: absolute;
     left: 0;
     top: 0;
-    width: calc(var(--s) * var(--art-w));
-    height: calc(var(--s) * var(--art-h));
+    width: calc(var(--scale) * var(--art-width));
+    height: calc(var(--scale) * var(--art-height));
     transform: translate3d(
-      clamp(100cqw - var(--s) * var(--art-w), 50cqw - var(--s) * (var(--fx) + var(--fw) / 2), 0px),
-      clamp(100cqh - var(--s) * var(--art-h), 50cqh - var(--s) * (var(--fy) + var(--fh) / 2), 0px),
+      clamp(
+        100cqw - var(--scale) * var(--art-width),
+        50cqw - var(--scale) * (var(--frame-x) + var(--frame-width) / 2),
+        0px
+      ),
+      clamp(
+        100cqh - var(--scale) * var(--art-height),
+        50cqh - var(--scale) * (var(--frame-y) + var(--frame-height) / 2),
+        0px
+      ),
       0
     );
     pointer-events: none;
   }
   @container scene (aspect-ratio < 0.66) {
     .canvas {
-      --ax: var(--nax);
-      --ay: var(--nay);
-      --aw: var(--naw);
-      --ah: var(--nah);
-      --bx: var(--nbx);
-      --by: var(--nby);
-      --bw: var(--nbw);
-      --bh: var(--nbh);
+      --from-x: var(--narrow-from-x);
+      --from-y: var(--narrow-from-y);
+      --from-width: var(--narrow-from-width);
+      --from-height: var(--narrow-from-height);
+      --to-x: var(--narrow-to-x);
+      --to-y: var(--narrow-to-y);
+      --to-width: var(--narrow-to-width);
+      --to-height: var(--narrow-to-height);
     }
   }
   .layer {
     position: absolute;
     inset: 0;
     transform: translate3d(
-      calc(var(--mx, 0) * var(--d) * -1.4%),
-      calc(var(--my, 0) * var(--d) * -0.8% + var(--v, 0) * (1 - var(--d)) * 1.3%),
+      calc(var(--pointer-x, 0) * var(--depth) * -1.4%),
+      calc(
+        var(--pointer-y, 0) * var(--depth) * -0.8% + var(--viewport-offset, 0) * (1 - var(--depth)) * 1.3%
+      ),
       0
     );
     transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);

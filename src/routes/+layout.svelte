@@ -22,6 +22,7 @@
 </script>
 
 <svelte:head>
+  <meta name="description" content={ui.description} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BSides Rio de Janeiro" />
   <meta property="og:image" content="https://bsides.rio.br/images/hekate/og.jpg" />
@@ -35,9 +36,9 @@
   {@render children()}
 {:else}
   <div class="site">
-    <a class="skip" href="#conteudo">Pular para o conteúdo</a>
+    <a class="skip" href="#content">{ui.skipToContent}</a>
     <Header bind:this={header} current={page.url.pathname} />
-    <div class="grow" id="conteudo">
+    <div class="grow" id="content">
       {@render children()}
     </div>
     <Footer />

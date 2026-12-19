@@ -1,5 +1,5 @@
 <script lang="ts">
-  /** A paste-up poster on the wall: a backer's logo, or its name while the art is not in yet. */
+  import ui from '../../content/ui.json';
   let {
     name,
     logo = '',
@@ -8,6 +8,7 @@
     bg = '',
     tilt = 0,
   }: { name: string; logo?: string; tier?: string; url?: string; bg?: string; tilt?: number } = $props();
+  const linkLabel = $derived(`${[name, tier].filter(Boolean).join(', ')} (${ui.opensInNewTab})`);
 </script>
 
 <svelte:element
@@ -16,7 +17,7 @@
   href={url || undefined}
   target={url ? '_blank' : undefined}
   rel={url ? 'noopener noreferrer' : undefined}
-  aria-label={url ? name + ' (abre em nova aba)' : undefined}
+  aria-label={url ? linkLabel : undefined}
   style:--tilt="{tilt}deg"
   style:background={bg || undefined}
 >
@@ -47,7 +48,6 @@
       rotate 0.25s,
       translate 0.25s;
   }
-  /* strip of tape holding the poster */
   .sticker::before {
     content: '';
     position: absolute;
@@ -75,10 +75,7 @@
     object-fit: contain;
   }
   strong {
-    font:
-      400 var(--name, clamp(20px, 2.2vw, 30px)) / 1 Anton,
-      Impact,
-      sans-serif;
+    font: 400 var(--name, clamp(20px, 2.2vw, 30px)) / 1 var(--display);
     text-transform: uppercase;
     text-align: center;
     text-wrap: balance;

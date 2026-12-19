@@ -26,9 +26,7 @@ export default ts.config(
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
       '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_' }],
-      // The site is served from the domain root and every link comes from the content files.
       'svelte/no-navigation-without-resolve': 'off',
-      // {@html} only renders Markdown and text committed to this repository.
       'svelte/no-at-html-tags': 'off',
     },
   },

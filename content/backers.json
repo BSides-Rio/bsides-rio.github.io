@@ -4,39 +4,39 @@
   "groups": [
     {
       "label": "Patrocinadores confirmados",
-      "size": "l",
+      "size": "large",
       "items": [
         {
           "name": "Vortex",
           "logo": "/images/backers/vortex.webp",
           "tier": "Cota Ouro",
-          "size": "l",
+          "size": "large",
           "url": "https://vortex.security/en/"
         },
         {
           "name": "BugHunt",
           "logo": "/images/backers/bughunt.svg",
           "tier": "Cota Prata",
-          "size": "m",
+          "size": "medium",
           "url": "https://bughunt.com.br/"
         }
       ]
     },
     {
       "label": "Produção",
-      "size": "m",
+      "size": "medium",
       "items": [
         {
           "name": "Hekate",
           "logo": "/images/backers/hekate.webp",
-          "size": "m",
+          "size": "medium",
           "url": "https://www.hekateinc.com/"
         }
       ]
     },
     {
       "label": "Comunidades apoiadoras",
-      "size": "s",
+      "size": "small",
       "items": [
         {
           "name": "Hack in Brasil",

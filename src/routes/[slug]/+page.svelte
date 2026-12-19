@@ -54,10 +54,7 @@
   }
   h1 {
     margin: 0 0 20px;
-    font:
-      400 clamp(44px, 6.4vw, 108px) / 0.92 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(44px, 6.4vw, 108px) / 0.92 var(--display);
     text-transform: uppercase;
     overflow-wrap: normal;
     color: var(--paper);
@@ -81,7 +78,6 @@
     gap: 14px;
     margin-top: 28px;
   }
-  /* Both archive buttons stay on one line wherever they fit. */
   .section-links :global(.neon-link) {
     white-space: nowrap;
   }

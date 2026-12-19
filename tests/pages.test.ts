@@ -20,7 +20,7 @@ it('renders the archive links outside client navigation', async () => {
   const children = createRawSnippet(() => ({ render: () => '<main>Test</main>' }));
   const layout = mount(Layout, { target, props: { children, data: {}, params: {} } });
   flushSync();
-  expect(target.querySelector('.skip')?.getAttribute('href')).toBe('#conteudo');
+  expect(target.querySelector('.skip')?.getAttribute('href')).toBe('#content');
   const links = target.querySelectorAll('footer [data-sveltekit-reload] a');
   expect([...links].map((a) => a.getAttribute('href'))).toEqual(['/2025/', '/2026/']);
   await unmount(layout);

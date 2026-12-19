@@ -154,7 +154,7 @@
     <aside>
       <a href="/" data-sveltekit-reload aria-label={ui.home}>← BSIDES RIO</a>
       <p class="eyebrow">ARCADE &nbsp; / &nbsp; 01</p>
-      <h1>Cadê o<br /><em>Caixa?</em></h1>
+      <h1>{ui.heading[0]}<br /><em>{ui.heading[1]}</em></h1>
       <div class="story">
         {#if game.phase === 'won'}{ui.funds}
           {game.recovered}/{total} · {ui.score}

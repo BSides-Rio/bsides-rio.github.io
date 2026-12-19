@@ -11,12 +11,12 @@
   <Kicker>{kicker}</Kicker>
   <h2 id="backers-title">{title}</h2>
   {#each groups as group, g (group.label)}
-    <div class="group {group.size ?? 'm'}">
+    <div class="group {group.size ?? 'medium'}">
       <h3>{group.label}</h3>
       <ul>
         {#each group.items as item, i (item.name)}
           {#if i > 0 && item.size !== group.items[i - 1].size}<li
-              class="break"
+              class="tier-break"
               aria-hidden="true"
             ></li>{/if}
           <li class={item.size}><Sticker {...item} tilt={tilts[(i + g * 2) % tilts.length]} /></li>
@@ -43,10 +43,7 @@
   }
   h2 {
     margin: 0 auto 8px;
-    font:
-      400 clamp(44px, 6vw, 92px) / 0.95 Anton,
-      Impact,
-      sans-serif;
+    font: 400 clamp(44px, 6vw, 92px) / 0.95 var(--display);
     text-transform: uppercase;
     color: var(--paper);
     text-shadow: 3px 4px 0 var(--ink);
@@ -65,53 +62,49 @@
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
     gap: 30px 34px;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  ul {
-    align-items: center;
-  }
-  /* A new tier starts a new row: gold sits above silver, not beside it. */
-  .break {
+  .tier-break {
     flex-basis: 100%;
     height: 0;
   }
-  /* Sizes follow the sponsorship tier: l gold, m silver, s bronze and communities. */
-  .l {
+  .large {
     --w: clamp(240px, 28vw, 360px);
   }
-  .m {
+  .medium {
     --w: clamp(180px, 20vw, 260px);
   }
-  .s {
+  .small {
     --w: clamp(96px, 10vw, 132px);
     --pad: 10px;
     --tape: 40px;
     --name: clamp(13px, 1.3vw, 17px);
   }
-  .group.s ul {
+  .group.small ul {
     gap: 22px 20px;
     max-width: 980px;
     margin-inline: auto;
   }
   @media (max-width: 520px) {
-    .l {
+    .large {
       --w: min(100%, 320px);
     }
-    li.l {
+    li.large {
       width: 100%;
       display: grid;
       justify-items: center;
     }
-    .m {
+    .medium {
       --w: 200px;
     }
-    .s {
+    .small {
       --w: calc((100vw - var(--edge) * 2 - 32px) / 3);
     }
-    .group.s ul {
+    .group.small ul {
       gap: 18px 16px;
     }
   }

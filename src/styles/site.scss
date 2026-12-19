@@ -15,7 +15,6 @@
   font-display: swap;
 }
 
-/* Palette sampled from the official BSides Rio artwork. */
 :root {
   color-scheme: dark;
   --ink: #07100b;
@@ -31,6 +30,8 @@
   --wall: #3b68ad;
   --wall-ink: #12224a;
   --pink: #e48fb0;
+  --display: Anton, Impact, sans-serif;
+  --hand: Marker, cursive;
   --mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --edge: max(20px, 5vw);
   --bar: 72px;
@@ -110,7 +111,6 @@ button {
   animation-play-state: paused !important;
 }
 
-/* Long Markdown articles. */
 .prose {
   max-width: 760px;
   margin: 0 auto clamp(64px, 9vw, 140px);
@@ -122,10 +122,7 @@ button {
 }
 .prose h2 {
   margin: 2.2em 0 0.6em;
-  font:
-    400 clamp(28px, 3vw, 40px) / 1.05 Anton,
-    Impact,
-    sans-serif;
+  font: 400 clamp(28px, 3vw, 40px) / 1.05 var(--display);
   text-transform: uppercase;
   color: var(--paper);
 }

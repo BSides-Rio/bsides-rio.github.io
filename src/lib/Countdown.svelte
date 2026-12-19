@@ -1,12 +1,8 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import ui from '../../content/ui.json';
+  import { eventDateInWords, eventStart as target } from './event.ts';
   import LedPanel from './LedPanel.svelte';
-  const target = Date.parse(ui.date + 'T00:00:00-03:00');
-  const date = new Intl.DateTimeFormat('pt-BR', {
-    dateStyle: 'long',
-    timeZone: 'America/Sao_Paulo',
-  }).format(target);
 
   let seconds = $state<number | null>(null);
   let values = $derived(
@@ -33,7 +29,7 @@
 </script>
 
 <LedPanel plate={ui.city}>
-  <p class="date"><time datetime={ui.date}>{date}</time></p>
+  <p class="date"><time datetime={ui.date}>{eventDateInWords}</time></p>
   <div
     class="countdown"
     role="timer"
