@@ -1,0 +1,4 @@
+Contact: mailto:contato@bsides.rio.br
+Expires: 2027-12-01T03:00:00.000Z
+Preferred-Languages: pt, en
+Canonical: https://bsides.rio.br/.well-known/security.txt
