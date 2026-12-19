@@ -1,8 +1,15 @@
 <script lang="ts">
   import { onDestroy } from 'svelte';
+  import { parallax } from '#lib/parallax.ts';
   import { pauseOffscreen } from '#lib/visibility.ts';
+  import { place, spots } from '#lib/art.ts';
+  import Scene from '#lib/Scene.svelte';
   import Countdown from '#lib/Countdown.svelte';
-  import Rio from '#lib/Rio.svelte';
+  import WallBand from '#lib/WallBand.svelte';
+  import Kicker from '#lib/Kicker.svelte';
+  import NeonLink from '#lib/NeonLink.svelte';
+  import Backers from '#lib/Backers.svelte';
+  import Terminal from '#lib/Terminal.svelte';
   import type { PageProps } from './$types';
   let { data }: PageProps = $props();
   let taps = $state(0);
@@ -21,153 +28,336 @@
 <svelte:head><title>{data.title}</title></svelte:head>
 
 <main>
-  <section class="hero">
-    <div class="poster" use:pauseOffscreen>
-      <Rio />
-      <div class="title">
-        <p class="label">{data.tagline}</p>
-        <h1>BSides <span>Rio</span> <i>2027</i></h1>
+  <section class="hero" use:parallax={{ sticky: true }}>
+    <div class="stage" use:pauseOffscreen>
+      <Scene
+        priority
+        label={data.art}
+        from={[0, 0, 1129, 640]}
+        to={[0, 960, 1129, 640]}
+        narrowFrom={[0, 0, 736, 1600]}
+        narrowTo={[393, 0, 736, 1600]}
+        sizes="(max-aspect-ratio: 3/4) 160vw, 100vw"
+      >
+        {#snippet hero()}
+          <button
+            type="button"
+            id="mascot"
+            style={place(spots.cat)}
+            data-taps={taps}
+            data-hint={taps === 1 ? data.firstTap : data.secondTap}
+            onclick={tap}
+            aria-label={data.secretHint}
+            aria-haspopup="dialog"
+          ></button>
+        {/snippet}
+      </Scene>
+      <div class="title-card">
+        <Kicker>{data.tagline}</Kicker>
+        <h1>BSides <br /><span>Rio</span> <i>2027</i></h1>
         <p class="slogan">{data.slogan}</p>
       </div>
+      <p class="credit">
+        <span class="label">{data.artist.label}</span>
+        <a href={data.artist.url} target="_blank" rel="noopener noreferrer">
+          {data.artist.name} <span>{data.artist.handle} ↗</span>
+        </a>
+      </p>
     </div>
+  </section>
+
+  <section class="signal">
     <Countdown />
   </section>
+
+  <WallBand rows={data.wall} />
+
   <section class="news">
-    <button
-      type="button"
-      id="mascot"
-      use:pauseOffscreen
-      data-taps={taps}
-      data-hint={taps === 1 ? data.firstTap : data.secondTap}
-      onclick={tap}
-      aria-label={data.secretHint}
-      aria-haspopup="dialog"
-    >
-      <picture>
-        <source type="image/avif" media="(max-width: 540px)" srcset="/images/pigeon-mobile.avif" />
-        <source
-          type="image/avif"
-          srcset="/images/pigeon-mobile.avif 512w, /images/pigeon.avif 760w"
-          sizes="(max-width: 700px) 58vw, (min-width: 1500px) 480px, 32vw"
-        />
-        <source media="(max-width: 540px)" srcset="/images/pigeon-mobile.webp" />
-        <img
-          src="/images/pigeon.webp"
-          srcset="/images/pigeon-mobile.webp 512w, /images/pigeon.webp 760w"
-          sizes="(max-width: 740px) 58vw, (min-width: 1500px) 480px, 32vw"
-          alt={data.mascot}
-          width="760"
-          height="760"
-          loading="lazy"
-          decoding="async"
-        />
-      </picture>
-      <svg class="activity" viewBox="0 0 1254 1254" aria-hidden="true" focusable="false">
-        <g transform="translate(784 189) rotate(25)">
-          <path class="eyelid" d="M-3 -3H68Q61 31 26 28Q5 25 -3 -3Z" fill="#161116" />
-        </g>
-        <g class="lens" fill="#fff5cc">
-          <circle cx="928" cy="214" r="12" />
-          <path d="M835 214l93 -4 93 4 -93 4Z" />
-        </g>
-        <g transform="rotate(-0.6 608 1035)">
-          <rect x="480" y="999" width="253" height="69" rx="4" fill="#0b0e00" />
-          {#each [2, 5, 4, 5, 7, 8, 5, 2, 4, 5, 8, 4] as level, i}
-            <path
-              class="bar"
-              style:animation-delay={-i * 0.19 + 's'}
-              d={'M' + (492 + i * 21) + ' 1065v-' + level * 8}
-            />
-          {/each}
-        </g>
-      </svg>
-    </button>
-    <dialog id="secret" bind:this={secret} aria-labelledby="secret-title">
-      <p class="label">BSides Rio // 0x07EB</p>
+    <div>
+      <Kicker>BSides Rio // 2027</Kicker>
+      {@html data.html}
+      <div class="links">
+        {#each data.links ?? [] as link}
+          <NeonLink href={link.url}>{link.label}</NeonLink>
+        {/each}
+      </div>
+    </div>
+  </section>
+
+  <Backers {...data.backers} />
+
+  <dialog id="secret" bind:this={secret} aria-labelledby="secret-title">
+    <Terminal status="user ▮ decommissioned">
       <h2 id="secret-title">{data.secretTitle}</h2>
       <p>{data.secretText}</p>
       <code>{'BSIDESRJ{h4ck1n4g3m_g3r4_h4ck1n4g3m}'}</code>
-      <form method="dialog"><button class="follow">{data.secretClose}</button></form>
-    </dialog>
-    <div>
-      <p class="label">BSides Rio // 2027</p>
-      {@html data.html}
-      {#each data.links ?? [] as link}
-        <a class="follow" href={link.url}>{link.label}</a>
-      {/each}
-    </div>
-  </section>
+      <form method="dialog"><button class="close">{data.secretClose}</button></form>
+    </Terminal>
+  </dialog>
 </main>
 
 <style lang="scss">
-  .activity {
-    display: none;
+  /* The artwork is the whole first screen; a short scroll pans across the rest of it. */
+  .hero {
+    position: relative;
+    height: 190svh;
+  }
+  .stage {
+    position: sticky;
+    top: var(--bar);
+    height: calc(100svh - var(--bar));
+    overflow: hidden;
+    isolation: isolate;
+  }
+  .stage::after {
+    content: '';
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, #050b08cc, transparent 58%), linear-gradient(0deg, #050b08b3, transparent 18%);
+    opacity: calc(1 - var(--p, 0) * 0.75);
+  }
+  .title-card {
+    position: absolute;
+    z-index: 2;
+    left: var(--edge);
+    right: var(--edge);
+    top: 50%;
+    translate: 0 -50%;
+    opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
+    transform: translateY(calc(var(--p, 0) * -120px));
     pointer-events: none;
   }
+  h1 {
+    margin: 0;
+    font:
+      400 clamp(64px, 11vw, 184px) / 0.9 Anton,
+      Impact,
+      sans-serif;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--paper);
+    text-shadow:
+      3px 4px 0 var(--ink),
+      0 0 30px #000000aa;
+  }
+  h1 span {
+    color: var(--neon);
+    text-shadow:
+      3px 4px 0 var(--ink),
+      0 0 18px #2ee86acc,
+      0 0 48px #2ee86a66;
+  }
+  h1 i {
+    font-style: normal;
+    color: var(--sign);
+    text-shadow:
+      3px 4px 0 var(--ink),
+      0 0 18px #ffd34daa;
+  }
+  .slogan {
+    width: fit-content;
+    margin: 22px 0 0;
+    padding: 6px 14px;
+    background: var(--caption);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink);
+    font:
+      clamp(14px, 1.9vw, 28px) / 1.2 Marker,
+      cursive;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transform: rotate(-2deg);
+  }
+  .credit {
+    position: absolute;
+    z-index: 2;
+    right: var(--edge);
+    bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 0 12px;
+    background: #050b08cc;
+    font: 700 12px/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #b7c9b8;
+  }
+  .credit a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    color: var(--paper);
+  }
+  .credit a span {
+    color: var(--neon);
+  }
+  .credit a:hover span,
+  .credit a:focus-visible span {
+    color: var(--amber);
+  }
+  @media (max-aspect-ratio: 3 / 4) {
+    .stage::after {
+      background:
+        linear-gradient(#050b08e6, transparent 34%), linear-gradient(0deg, #050b08b3, transparent 16%);
+    }
+    .title-card {
+      top: 18px;
+      translate: none;
+    }
+    h1 {
+      font-size: min(12.4vw, 96px);
+    }
+    h1 br {
+      display: none;
+    }
+    .slogan {
+      margin-top: 12px;
+      font-size: min(4.3vw, 24px);
+    }
+    .credit {
+      right: 50%;
+      translate: 50% 0;
+      white-space: nowrap;
+    }
+    .label {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hero {
+      height: auto;
+    }
+    .stage {
+      position: relative;
+      top: 0;
+    }
+  }
+  #mascot {
+    position: absolute;
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 40%;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  #mascot:focus-visible {
+    outline: 3px solid var(--amber);
+    outline-offset: 4px;
+  }
+  #mascot[data-taps='1']::after,
+  #mascot[data-taps='2']::after {
+    content: attr(data-hint);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    translate: -50% -8px;
+    padding: 6px 12px;
+    white-space: nowrap;
+    background: var(--paper);
+    color: var(--ink);
+    border: 3px solid var(--ink);
+    border-radius: 18px;
+    font:
+      16px/1.2 Marker,
+      cursive;
+  }
+  .signal {
+    padding: clamp(48px, 8vw, 120px) var(--edge) clamp(24px, 4vw, 56px);
+  }
+  .news {
+    padding: clamp(40px, 6vw, 96px) var(--edge) clamp(64px, 9vw, 140px);
+    max-width: 900px;
+    margin-inline: auto;
+    text-align: center;
+  }
+  .news :global(p) {
+    margin-inline: auto;
+  }
+  .news .links {
+    justify-content: center;
+  }
+  .news :global(h2) {
+    margin: 0 0 18px;
+    font:
+      400 clamp(44px, 6vw, 92px) / 0.95 Anton,
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+    color: var(--paper);
+    text-shadow: 3px 4px 0 var(--ink);
+  }
+  .news :global(p) {
+    max-width: 52ch;
+    font-size: clamp(17px, 1.3vw, 20px);
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+  dialog {
+    width: min(560px, calc(100vw - 32px));
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+  }
+  dialog::backdrop {
+    background: #020604d9;
+    backdrop-filter: blur(4px);
+  }
+  dialog h2 {
+    margin: 0 0 8px;
+    font:
+      400 clamp(30px, 4vw, 44px) / 1 Anton,
+      Impact,
+      sans-serif;
+    text-transform: uppercase;
+    color: var(--paper);
+  }
+  dialog code {
+    display: block;
+    margin: 16px 0;
+    padding: 10px 12px;
+    background: #1a0604;
+    border: 1px dashed var(--led);
+    overflow-wrap: anywhere;
+  }
+  .close {
+    min-height: 44px;
+    padding: 8px 16px;
+    border: 2px solid var(--led);
+    font: 700 14px/1 var(--mono);
+    color: var(--led);
+    text-transform: uppercase;
+  }
+  .close:hover,
+  .close:focus-visible {
+    background: var(--led);
+    color: var(--ink);
+  }
   @media (prefers-reduced-motion: no-preference) {
-    .activity {
-      display: block;
+    .title-card :global(.kicker),
+    .slogan {
+      animation: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
     }
-    .eyelid {
-      transform-box: fill-box;
-      transform-origin: top;
-      animation: blink-eye 6.5s ease-in-out infinite;
+    .slogan {
+      animation-delay: 0.15s;
     }
-    .lens {
-      filter: drop-shadow(0 0 12px red);
-      animation: flash 4.8s ease-in-out infinite;
-    }
-    .bar {
-      stroke: #def200;
-      stroke-width: 15;
-      stroke-dasharray: 6 2;
-      transform-box: fill-box;
-      transform-origin: bottom;
-      animation: signal 1.7s steps(4) infinite alternate;
-    }
-    @keyframes signal {
-      0%,
-      65% {
-        transform: scaleY(0.35);
-      }
-      30%,
-      100% {
-        transform: scaleY(1);
-      }
-      48% {
-        transform: scaleY(0.7);
-      }
-    }
-    @keyframes flash {
-      0%,
-      22%,
-      36%,
-      100% {
-        opacity: 0;
-      }
-      28% {
-        opacity: 0.96;
-      }
-    }
-    @keyframes blink-eye {
-      0%,
-      18%,
-      23%,
-      82%,
-      86%,
-      100% {
-        transform: scaleY(0);
-      }
-      19.5%,
-      20.5%,
-      83.5%,
-      84% {
-        transform: scaleY(1);
-      }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 18px;
     }
   }
 </style>

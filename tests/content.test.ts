@@ -4,6 +4,7 @@ import { readPage } from '../src/lib/server/content.ts';
 import { load as loadHome } from '../src/routes/+page.server.ts';
 import { entries } from '../src/routes/[slug]/+page.server.ts';
 import ui from '../content/ui.json';
+import { layers, spots } from '../src/lib/art.ts';
 
 describe('Markdown content', () => {
   it('renders headings, links and body separators with CRLF line endings', () => {
@@ -60,13 +61,10 @@ describe('Markdown content', () => {
       if (link.url.startsWith('/')) expect(existsSync('static' + link.url)).toBe(true);
       else expect(new URL(link.url).protocol).toBe('https:');
     }
-    if (page.art === 'contact') {
-      for (const format of ['webp', 'avif']) expect(existsSync('static/images/gato.' + format)).toBe(true);
-    } else if (page.permalink !== '/') {
-      for (const mode of ['day', 'night']) {
-        expect(existsSync('static/images/2027/' + page.art + '-' + mode + '.webp')).toBe(true);
-        expect(existsSync('static/images/2027/' + page.art + '-' + mode + '.avif')).toBe(true);
-      }
+    if (page.permalink !== '/') expect(Object.keys(spots)).toContain(page.art);
+    for (const layer of layers) {
+      for (const size of ['', '-640'])
+        expect(existsSync('static/images/hekate/' + layer.name + size + '.webp')).toBe(true);
     }
   });
 });

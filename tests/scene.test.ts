@@ -1,6 +1,9 @@
-import { afterEach, expect, it, vi } from 'vitest';
-import { flushSync, mount, unmount } from 'svelte';
-import Rio from '../src/lib/Rio.svelte';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
+import Scene from '../src/lib/Scene.svelte';
+import ArtPanel from '../src/lib/ArtPanel.svelte';
+import { effects, layers, place, spots } from '../src/lib/art.ts';
+import { parallax } from '../src/lib/parallax.ts';
 
 afterEach(() => {
   vi.useRealTimers();
@@ -9,59 +12,113 @@ afterEach(() => {
   document.body.replaceChildren();
 });
 
-function render(reduced = false) {
-  vi.useFakeTimers();
-  vi.stubGlobal('matchMedia', () => ({
+function motion(reduced: boolean) {
+  const listeners = new Set<() => void>();
+  const query = {
     matches: reduced,
-    addEventListener: vi.fn(),
-    removeEventListener: vi.fn(),
-  }));
-  document.body.innerHTML =
-    '<button id="theme"></button><div class="poster"></div><div class="countdown"></div>';
-  const target = document.querySelector<HTMLElement>('.poster')!;
-  const dial = document.querySelector<HTMLElement>('.countdown')!;
-  const button = document.querySelector<HTMLElement>('#theme')!;
-  Object.defineProperty(target, 'offsetHeight', { value: 520 });
-  vi.spyOn(target, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 800, 520));
-  vi.spyOn(dial, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 720, 390, 80));
-  const component = mount(Rio, { target });
-  flushSync();
-  const scene = target.querySelector<HTMLElement>('.rio-scene')!;
-  return { target, component, button, scene };
+    addEventListener: (_: string, fn: () => void) => listeners.add(fn),
+    removeEventListener: (_: string, fn: () => void) => listeners.delete(fn),
+  };
+  vi.stubGlobal('matchMedia', () => query);
+  return { query, listeners };
 }
 
-it('moves the landscape opposite the mouse and resets when it leaves', async () => {
-  const { target, component, scene } = render();
-  target.dispatchEvent(
-    new PointerEvent('pointermove', { pointerType: 'mouse', clientX: 800, clientY: 260 }),
-  );
-  vi.advanceTimersByTime(20);
-  expect(parseFloat(scene.style.getPropertyValue('--bx'))).toBeLessThan(0);
-  expect(parseFloat(scene.style.getPropertyValue('--fx'))).toBeGreaterThan(0);
-  target.dispatchEvent(new Event('pointerleave'));
-  vi.advanceTimersByTime(20);
-  expect(parseFloat(scene.style.getPropertyValue('--bx'))).toBe(0);
-  await unmount(component);
-});
-
-it('keeps the sky still on touch and when reduced motion is requested', async () => {
-  const { target, component, scene } = render(true);
-  target.dispatchEvent(new PointerEvent('pointermove', { pointerType: 'touch' }));
-  window.dispatchEvent(new Event('scroll'));
-  vi.advanceTimersByTime(20);
-  expect(scene.style.getPropertyValue('--by')).toBe('');
-  await unmount(component);
-});
-
-it('moves the theme button above the countdown on small screens and releases it on navigation', async () => {
-  vi.stubGlobal('innerWidth', 390);
+function stage(rect: DOMRect) {
+  vi.useFakeTimers();
+  vi.stubGlobal('innerWidth', 1000);
   vi.stubGlobal('innerHeight', 800);
-  const { button, component } = render();
-  expect(parseFloat(button.style.getPropertyValue('--lift'))).toBeGreaterThan(64);
-  vi.stubGlobal('innerWidth', 1200);
-  window.dispatchEvent(new Event('resize'));
-  vi.advanceTimersByTime(20);
-  expect(button.style.getPropertyValue('--lift')).toBe('0px');
-  await unmount(component);
-  expect(button.style.getPropertyValue('--lift')).toBe('');
+  const node = document.createElement('div');
+  document.body.append(node);
+  vi.spyOn(node, 'getBoundingClientRect').mockReturnValue(rect);
+  return node;
+}
+
+const mouse = (x: number, y: number, pointerType = 'mouse') =>
+  window.dispatchEvent(new PointerEvent('pointermove', { pointerType, clientX: x, clientY: y }));
+const value = (node: HTMLElement, name: string) => parseFloat(node.style.getPropertyValue(name));
+
+describe('parallax', () => {
+  it('follows the mouse, ignores touch and recenters when the pointer leaves', () => {
+    motion(false);
+    const node = stage(new DOMRect(0, 0, 1000, 800));
+    const action = parallax(node);
+    mouse(1000, 0);
+    vi.advanceTimersByTime(20);
+    expect(value(node, '--mx')).toBe(1);
+    expect(value(node, '--my')).toBe(-1);
+    mouse(0, 800, 'touch');
+    vi.advanceTimersByTime(20);
+    expect(value(node, '--mx')).toBe(1);
+    document.documentElement.dispatchEvent(new Event('pointerleave'));
+    vi.advanceTimersByTime(20);
+    expect(value(node, '--mx')).toBe(0);
+    action.destroy();
+  });
+
+  it('reports the position of a panel in the viewport', () => {
+    motion(false);
+    const node = stage(new DOMRect(0, 600, 1000, 400));
+    const action = parallax(node);
+    expect(value(node, '--v')).toBeCloseTo(0.667, 2);
+    action.destroy();
+  });
+
+  it('reports progress through a sticky stage', () => {
+    motion(false);
+    const node = stage(new DOMRect(0, -800, 1000, 2400));
+    const action = parallax(node, { sticky: true });
+    expect(value(node, '--p')).toBe(0.5);
+    expect(value(node, '--v')).toBe(0);
+    action.destroy();
+  });
+
+  it('stays still when reduced motion is requested', () => {
+    const { query, listeners } = motion(false);
+    const node = stage(new DOMRect(0, -800, 1000, 2400));
+    const action = parallax(node, { sticky: true });
+    expect(node.style.getPropertyValue('--p')).not.toBe('');
+    query.matches = true;
+    listeners.forEach((fn) => fn());
+    vi.advanceTimersByTime(20);
+    mouse(500, 400);
+    vi.advanceTimersByTime(20);
+    expect(node.style.getPropertyValue('--p')).toBe('');
+    expect(node.style.getPropertyValue('--mx')).toBe('');
+    action.destroy();
+    expect(listeners.size).toBe(0);
+  });
+});
+
+describe('Scene', () => {
+  it('stacks every layer with its effects and frames the requested spot', async () => {
+    const hero = createRawSnippet(() => ({ render: () => '<button id="spot"></button>' }));
+    const scene = mount(Scene, {
+      target: document.body,
+      props: { from: spots.cat, to: spots.contact, label: 'Arte', hero },
+    });
+    flushSync();
+    const root = document.querySelector<HTMLElement>('.scene')!;
+    expect(root.getAttribute('role')).toBe('img');
+    expect(root.style.getPropertyValue('--ax')).toBe(String(spots.cat[0]));
+    expect(root.style.getPropertyValue('--bw')).toBe(String(spots.contact[2]));
+    expect(root.style.getPropertyValue('--naw')).toBe(String(spots.cat[2]));
+    expect([...document.querySelectorAll('.layer img')].map((img) => img.getAttribute('src'))).toEqual(
+      layers.map((layer) => '/images/hekate/' + layer.name + '.webp'),
+    );
+    expect(document.querySelectorAll('.fx')).toHaveLength(effects.length);
+    expect(document.querySelector('.layer.hero #spot')).not.toBeNull();
+    await unmount(scene);
+  });
+
+  it('is decorative without a label and places panels in artwork percentages', async () => {
+    motion(true);
+    const panel = mount(ArtPanel, { target: document.body, props: { focus: spots.radio, tilt: 2 } });
+    flushSync();
+    expect(document.querySelector('.scene')?.getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector<HTMLElement>('.art-panel')?.style.getPropertyValue('--tilt')).toBe(
+      '2deg',
+    );
+    expect(place([0, 800, 1129, 400])).toBe('left:0%;top:50%;width:100%;height:25%');
+    await unmount(panel);
+  });
 });

@@ -6,7 +6,13 @@ Use Node.js 22.18 or later in the 22.x series. Run `npm ci` and `npm run dev`.
 
 Edit the five Portuguese Markdown files in `content/`. Each file starts with Jekyll-compatible YAML front matter. Use `title` for the heading, `links` for buttons, and Markdown for the body. Keep the existing permalinks to preserve shared URLs. A page with a `summary` shows the summary next to the illustration and the full article below.
 
-Edit navigation, the event date, countdown labels and shared interface text in `content/ui.json`. Place matching day and night artwork in `static/images/2027/`. The two previous editions live in `static/2025/` and `static/2026/`.
+Sponsors, supporting communities and the producer are listed in `content/backers.json`, with their logos in `static/images/backers/`. Edit navigation, the event date, countdown labels and shared interface text in `content/ui.json`. The artist credit, the painted wall rows and the cat easter egg live in the front matter of `content/home.md`. The two previous editions live in `static/2025/` and `static/2026/`.
+
+## Artwork
+
+The official BSides Rio artwork, by João Antunes Jr. ([@antunesketch](https://www.instagram.com/antunesketch); the event is produced by Hekate), drives the whole site. `scripts/art-layers.py` cuts it into four depth layers (`sky`, `street`, `facade`, `hero`) in `static/images/hekate/` and fills the area hidden behind each front layer, so the parallax never reveals holes. Run `python3 scripts/art-layers.py art.jpg static/images/hekate` after replacing the artwork.
+
+`src/lib/art.ts` holds the layer depths, the reusable framings (`spots`) and the animated lights (`effects`) in the artwork's native pixels. `Scene` stacks the layers and frames any region; `ArtPanel` wraps it as a comic panel; `parallax` publishes pointer and scroll position as CSS variables.
 
 ## Building and publishing
 
@@ -18,7 +24,7 @@ Push to `main` to publish through GitHub Actions. Keep the Pages source set to G
 
 ## Tests
 
-Run `npm test` for the Vitest suite or `npm run coverage` for a report in `coverage/index.html`. Tests exercise the Markdown renderer, routes, archive links, countdown, menu, theme, parallax and pigeon interaction.
+Run `npm test` for the Vitest suite or `npm run coverage` for a report in `coverage/index.html`. Tests exercise the Markdown renderer, routes, archive links, countdown, menu, artwork scene, parallax and cat interaction.
 
 The deployment workflow checks types and runs the suite before building. Coverage includes TypeScript and Svelte files under `src/`. The minimums are 85% for lines, statements and functions, and 70% for branches.
 

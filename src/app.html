@@ -3,28 +3,26 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#07100b" />
+    <meta
+      name="description"
+      content="BSides Rio de Janeiro 2027: conferência de segurança da informação feita pela comunidade."
+    />
     <link rel="icon" href="/images/favicon.ico" />
-    <script>
-      (() => {
-        const clock = new Intl.DateTimeFormat('pt-BR', {
-          timeZone: 'America/Sao_Paulo',
-          hour: '2-digit',
-          minute: '2-digit',
-          hourCycle: 'h23',
-        });
-
-        const key = 'bsides-rio-theme';
-        let theme = 'auto';
-        try {
-          const saved = localStorage.getItem(key);
-          if (saved === 'day' || saved === 'night') theme = saved;
-        } catch {}
-
-        const hour = Number(clock.format(new Date()).slice(0, 2));
-        document.documentElement.dataset.sky =
-          theme === 'auto' ? (hour >= 6 && hour < 18 ? 'day' : 'night') : theme;
-      })();
-    </script>
+    <link
+      rel="preload"
+      href="/fonts/anton-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/permanent-marker-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
     %sveltekit.head%
   </head>
   <body>

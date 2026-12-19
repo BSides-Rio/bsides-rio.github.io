@@ -2,14 +2,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { flushSync, mount, unmount } from 'svelte';
 import Countdown from '../src/lib/Countdown.svelte';
 import Header from '../src/lib/Header.svelte';
-import Theme from '../src/lib/Theme.svelte';
 import Home from '../src/routes/+page.svelte';
 import { load } from '../src/routes/+page.server.ts';
+import Backers from '../src/lib/Backers.svelte';
+import backers from '../content/backers.json';
+import { existsSync } from 'node:fs';
 import ui from '../content/ui.json';
 
 let component: Record<string, unknown>;
 const target = document.body;
-const themeKey = 'bsides-rio-theme';
 const eventTime = Date.parse(ui.date + 'T00:00:00-03:00');
 
 beforeEach(() => {
@@ -27,8 +28,6 @@ afterEach(async () => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   target.replaceChildren();
-  localStorage.clear();
-  delete document.documentElement.dataset.sky;
 });
 
 describe('Countdown', () => {
@@ -68,6 +67,14 @@ describe('Countdown', () => {
 });
 
 describe('Mobile navigation', () => {
+  it('marks the current page', async () => {
+    await unmount(component);
+    component = mount(Header, { target, props: { current: '/contato.html' } });
+    flushSync();
+    expect(target.querySelector('.site-header [aria-current="page"]')?.getAttribute('href')).toBe(
+      '/contato.html',
+    );
+  });
   beforeEach(() => {
     component = mount(Header, { target });
     flushSync();
@@ -87,76 +94,13 @@ describe('Mobile navigation', () => {
   });
 });
 
-describe('Theme', () => {
-  function render(time: string) {
-    vi.setSystemTime(new Date('2027-03-20T' + time + ':00-03:00'));
-    component = mount(Theme, { target });
-    flushSync();
-    return target.querySelector<HTMLButtonElement>('#theme')!;
-  }
-  it.each([
-    ['05:59', 'night'],
-    ['06:00', 'day'],
-    ['17:59', 'day'],
-    ['18:00', 'night'],
-  ])('uses Rio time at %s', (time, sky) => {
-    render(time);
-    expect(document.documentElement.dataset.sky).toBe(sky);
-  });
-  it('updates the theme as the sun sets', () => {
-    render('17:59');
-    vi.advanceTimersByTime(60000);
-    expect(document.documentElement.dataset.sky).toBe('night');
-  });
-
-  it('changes the theme even if storage is blocked', () => {
-    vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
-      throw new Error('Blocked');
-    });
-    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
-      throw new Error('Blocked');
-    });
-    const button = render('08:00');
-    button.click();
-    expect(document.documentElement.dataset.sky).toBe('night');
-  });
-
-  it('supports the keyboard shortcut to restore the automatic theme', () => {
-    localStorage.setItem(themeKey, 'night');
-    const button = render('10:00');
-    button.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
-    vi.advanceTimersByTime(700);
-    expect(document.documentElement.dataset.sky).toBe('day');
-    expect(localStorage.getItem(themeKey)).toBe('auto');
-  });
-
-  it('restores manual preference and saves a click', () => {
-    localStorage.setItem(themeKey, 'night');
-    const button = render('10:00');
-    expect(document.documentElement.dataset.sky).toBe('night');
-    button.click();
-    expect(localStorage.getItem(themeKey)).toBe('day');
-    expect(document.documentElement.dataset.sky).toBe('day');
-  });
-  it('restores automatic mode on hold without toggling again on release', () => {
-    localStorage.setItem(themeKey, 'day');
-    const button = render('23:00');
-    button.dispatchEvent(new MouseEvent('pointerdown', { button: 0 }));
-    vi.advanceTimersByTime(700);
-    button.dispatchEvent(new Event('pointerup'));
-    button.click();
-    expect(localStorage.getItem(themeKey)).toBe('auto');
-    expect(document.documentElement.dataset.sky).toBe('night');
-    vi.advanceTimersByTime(2200);
-    expect(document.querySelector('#theme-help')?.textContent).toBe(ui.themeHint);
-  });
-});
-
-it('resets stale taps and opens the pigeon secret only after three quick taps', () => {
+it('resets stale taps and opens the cat secret only after three quick taps', () => {
   component = mount(Home, { target, props: { data: load(), params: {}, form: null } });
   flushSync();
   const button = target.querySelector<HTMLButtonElement>('#mascot')!;
-  expect(button.querySelector('img')?.getAttribute('src')).toBe('/images/pigeon.webp');
+  expect(button.closest('.layer')?.classList.contains('hero')).toBe(true);
+  expect(target.querySelectorAll('.hero .layer img')).toHaveLength(4);
+  expect(target.querySelector('.hero .scene')?.getAttribute('aria-label')).toBe(load().art);
   const dialog = target.querySelector<HTMLDialogElement>('#secret')!;
   dialog.showModal = vi.fn();
   button.click();
@@ -168,4 +112,37 @@ it('resets stale taps and opens the pigeon secret only after three quick taps', 
   flushSync();
   expect(dialog.showModal).toHaveBeenCalledTimes(1);
   expect(button.dataset.taps).toBe('0');
+});
+
+describe('Backers', () => {
+  it('shows every backer with its logo, or its name while the art is missing', () => {
+    component = mount(Backers, { target, props: backers });
+    const items = backers.groups.flatMap(
+      (group) => group.items as { name: string; logo?: string; tier?: string }[],
+    );
+    expect(target.querySelectorAll('.sticker')).toHaveLength(items.length);
+    for (const item of items) {
+      if (item.logo) {
+        expect(existsSync('static' + item.logo)).toBe(true);
+        expect(target.querySelector('img[alt="' + item.name + '"]')).not.toBeNull();
+      } else expect(target.textContent).toContain(item.name);
+    }
+    expect([...target.querySelectorAll('.sticker small')].map((tag) => tag.textContent)).toEqual(
+      items.flatMap((item) => item.tier || []),
+    );
+  });
+
+  it('labels the tier and links out when given', () => {
+    component = mount(Backers, {
+      target,
+      props: {
+        kicker: 'k',
+        title: 't',
+        groups: [{ label: 'g', items: [{ name: 'ACME', tier: 'Ouro', url: 'https://example.com' }] }],
+      },
+    });
+    const link = target.querySelector<HTMLAnchorElement>('a.sticker')!;
+    expect(link.href).toBe('https://example.com/');
+    expect(link.querySelector('small')!.textContent).toBe('Ouro');
+  });
 });

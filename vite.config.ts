@@ -10,6 +10,8 @@ export default defineConfig({
       adapter: adapter(),
       preprocess: vitePreprocess(),
       paths: { relative: false },
+      // The whole stylesheet is ~10 kB: inlining it removes five render-blocking requests.
+      inlineStyleThreshold: 24000,
       prerender: { crawl: false, entries: ['*'] },
     }),
   ],
