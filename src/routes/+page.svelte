@@ -41,8 +41,7 @@
         <Scene
           priority
           label={data.art}
-          from={[0, 0, 1129, 640]}
-          to={[0, 960, 1129, 640]}
+          from={[0, 130, 1129, 1176]}
           narrowFrom={[0, 0, 736, 1600]}
           narrowTo={[393, 0, 736, 1600]}
           sizes="(max-aspect-ratio: 3/4) 160vw, 100vw"
@@ -107,48 +106,67 @@
 </main>
 
 <style lang="scss">
-  /* The artwork spans the whole screen; a short scroll moves across the rest of it. */
+  /* Desktop: the artwork, from the Cristo down to the cat, fills the height of the first
+     screen over a blurred copy of itself, with the texts on top of it. Phones: it fills the
+     screen and a short scroll slides across it. */
   .hero {
     position: relative;
-    height: 190svh;
   }
   .stage {
-    position: sticky;
-    top: var(--bar);
+    /* Width of the framed artwork: 1129 x 1176 of it at full stage height. */
+    --art: min(calc((100svh - var(--bar)) * 0.96), 100vw);
+    position: relative;
     height: calc(100svh - var(--bar));
     overflow: hidden;
     isolation: isolate;
     background: var(--ink);
   }
+  .stage::before {
+    content: '';
+    position: absolute;
+    inset: -60px;
+    z-index: -1;
+    background: url('/images/hekate/backdrop.webp') center / cover;
+    filter: blur(28px) brightness(0.5) saturate(1.15);
+  }
   .frame {
     position: absolute;
-    inset: 0;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: var(--art);
+    translate: -50% 0;
+    box-shadow: 0 0 90px 30px #050b08e6;
   }
   .stage::after {
     content: '';
     position: absolute;
-    inset: 0;
     z-index: 1;
+    bottom: 0;
+    left: calc(50% - var(--art) / 2);
+    width: var(--art);
+    height: 72%;
     pointer-events: none;
-    background:
-      linear-gradient(90deg, #050b08d9, transparent 60%), linear-gradient(0deg, #050b08b3, transparent 18%);
-    opacity: calc(1 - var(--p, 0) * 0.8);
+    background: radial-gradient(ellipse 82% 100% at 0 100%, #050b08f5 34%, transparent 74%);
   }
   .title-card {
     position: absolute;
     z-index: 2;
-    left: var(--edge);
-    right: var(--edge);
-    top: 50%;
-    translate: 0 -50%;
-    opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
-    transform: translateY(calc(var(--p, 0) * -120px));
+    left: calc(50% - var(--art) / 2 + var(--art) * 0.045);
+    bottom: calc(var(--art) * 0.045);
+    width: calc(var(--art) * 0.91);
     pointer-events: none;
+  }
+  .title-card :global(.kicker) {
+    font-size: clamp(11px, calc(var(--art) / 62), 15px);
+    text-shadow:
+      0 1px 0 var(--ink),
+      0 0 10px var(--ink);
   }
   h1 {
     margin: 0;
     font:
-      400 clamp(56px, min(10.5vw, 19svh), 190px) / 0.9 Anton,
+      400 calc(var(--art) / 8.6) / 0.9 Anton,
       Impact,
       sans-serif;
     letter-spacing: -0.02em;
@@ -175,22 +193,22 @@
   }
   .slogan {
     width: fit-content;
-    margin: 22px 0 0;
+    margin: calc(var(--art) / 40) 0 0;
     padding: 6px 14px;
     background: var(--caption);
     color: var(--ink);
     border: 3px solid var(--ink);
     box-shadow: 5px 5px 0 var(--ink);
     font:
-      clamp(14px, 1.9vw, 30px) / 1.2 Marker,
+      calc(var(--art) / 30) / 1.2 Marker,
       cursive;
     text-transform: uppercase;
     white-space: nowrap;
     transform: rotate(-2deg);
   }
   .when {
-    margin: 26px 0 0;
-    font: 700 clamp(12px, 1vw, 16px) / 1.5 var(--mono);
+    margin: calc(var(--art) / 36) 0 0;
+    font: 700 clamp(12px, calc(var(--art) / 58), 16px) / 1.5 var(--mono);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--neon);
@@ -199,7 +217,7 @@
   .when b {
     display: block;
     font:
-      400 clamp(22px, 2.6vw, 44px) / 1.05 Anton,
+      400 calc(var(--art) / 22) / 1.05 Anton,
       Impact,
       sans-serif;
     letter-spacing: 0.02em;
@@ -209,8 +227,8 @@
   .credit {
     position: absolute;
     z-index: 2;
-    right: var(--edge);
-    bottom: 8px;
+    right: calc(50% - var(--art) / 2 + 10px);
+    top: 10px;
     display: flex;
     align-items: center;
     gap: 8px;
@@ -237,13 +255,41 @@
     color: var(--amber);
   }
   @media (max-aspect-ratio: 3 / 4) {
+    .hero {
+      height: 190svh;
+    }
+    .stage {
+      position: sticky;
+      top: var(--bar);
+    }
+    .stage::before {
+      content: none;
+    }
+    .frame {
+      inset: 0;
+      width: auto;
+      translate: none;
+      box-shadow: none;
+    }
     .stage::after {
+      inset: 0;
+      width: auto;
+      height: auto;
       background:
         linear-gradient(#050b08e6, transparent 36%), linear-gradient(0deg, #050b08b3, transparent 16%);
+      opacity: calc(1 - var(--p, 0) * 0.8);
     }
     .title-card {
       top: 18px;
-      translate: none;
+      bottom: auto;
+      left: var(--edge);
+      right: var(--edge);
+      width: auto;
+      opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
+      transform: translateY(calc(var(--p, 0) * -120px));
+    }
+    .title-card :global(.kicker) {
+      font-size: 12px;
     }
     h1 {
       font-size: min(12.4vw, 96px);
@@ -259,6 +305,8 @@
       display: none;
     }
     .credit {
+      top: auto;
+      bottom: 8px;
       right: 50%;
       translate: 50% 0;
       white-space: nowrap;
