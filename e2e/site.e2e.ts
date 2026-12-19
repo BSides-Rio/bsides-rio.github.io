@@ -48,35 +48,21 @@ for (const [path, heading] of pages) {
 test.describe('home', () => {
   test.beforeEach(({ page }) => page.goto('/'));
 
-  test('shows the whole artwork in the first screen on desktop', async ({ page, isMobile }) => {
-    test.skip(isMobile, 'phones pan across the artwork instead');
-    const frame = (await page.locator('.hero .frame').boundingBox())!;
-    const { width, height } = page.viewportSize()!;
-    expect(frame.y).toBeGreaterThanOrEqual(0);
-    expect(frame.y + frame.height).toBeLessThanOrEqual(height + 1);
-    expect(frame.x).toBeGreaterThan(0);
-    expect(frame.x + frame.width).toBeLessThan(width);
-    expect(frame.width / frame.height).toBeCloseTo(1129 / 1600, 2);
-    await expect(page.locator('.hero .layer img')).toHaveCount(4);
-    for (const text of ['.title-card h1', '.aside .slogan', '.aside .when', '.credit a']) {
-      await expect(page.locator(text)).toBeInViewport({ ratio: 1 });
-    }
-    const title = (await page.locator('.title-card h1').boundingBox())!;
-    const aside = (await page.locator('.aside').boundingBox())!;
-    expect(title.x + title.width).toBeLessThanOrEqual(frame.x);
-    expect(aside.x).toBeGreaterThanOrEqual(frame.x + frame.width);
-  });
-
-  test('fills the phone screen with the artwork and slides across it on scroll', async ({
+  test('covers the screen with the artwork, texts on top, and moves across it on scroll', async ({
     page,
-    isMobile,
   }) => {
-    test.skip(!isMobile, 'desktop shows the whole artwork at once');
     const stage = (await page.locator('.hero .stage').boundingBox())!;
     const frame = (await page.locator('.hero .frame').boundingBox())!;
+    expect(frame.width).toBeCloseTo(page.viewportSize()!.width, 0);
     expect(frame.width).toBeCloseTo(stage.width, 0);
     expect(frame.height).toBeCloseTo(stage.height, 0);
-    await expect(page.locator('.title-card h1')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.hero .layer img')).toHaveCount(4);
+    for (const text of ['.title-card h1', '.title-card .slogan', '.credit a']) {
+      await expect(page.locator(text)).toBeInViewport({ ratio: 1 });
+      const box = (await page.locator(text).boundingBox())!;
+      expect(box.x).toBeGreaterThanOrEqual(frame.x);
+      expect(box.x + box.width).toBeLessThanOrEqual(frame.x + frame.width);
+    }
     const progress = () =>
       page.evaluate(() =>
         parseFloat(document.querySelector<HTMLElement>('.hero')!.style.getPropertyValue('--p')),
@@ -85,6 +71,13 @@ test.describe('home', () => {
     await page.evaluate(() => window.scrollTo(0, document.querySelector('.hero')!.scrollHeight));
     await expect.poll(progress).toBe(1);
     await expect(page.locator('.title-card')).toHaveCSS('opacity', '0');
+    await expect(page.locator('.hero .stage')).toHaveCSS('position', 'sticky');
+  });
+
+  test('shows the date beside nothing but the artwork on desktop', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the countdown right below carries the date on phones');
+    await expect(page.locator('.title-card .when')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('.title-card .when b')).toHaveText('20 de março de 2027');
   });
 
   test('keeps still when reduced motion is requested', async ({ page }) => {

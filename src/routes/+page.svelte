@@ -41,9 +41,11 @@
         <Scene
           priority
           label={data.art}
+          from={[0, 0, 1129, 640]}
+          to={[0, 960, 1129, 640]}
           narrowFrom={[0, 0, 736, 1600]}
           narrowTo={[393, 0, 736, 1600]}
-          sizes="(max-aspect-ratio: 3/4) 160vw, 70svh"
+          sizes="(max-aspect-ratio: 3/4) 160vw, 100vw"
         >
           {#snippet hero()}
             <button
@@ -61,9 +63,7 @@
       </div>
       <div class="title-card">
         <Kicker>{data.tagline}</Kicker>
-        <h1>BSides <br /><span>Rio</span> <br /><i>2027</i></h1>
-      </div>
-      <div class="aside">
+        <h1>BSides <br /><span>Rio</span> <i>2027</i></h1>
         <p class="slogan">{data.slogan}</p>
         <p class="when"><b>{when}</b>{ui.city}</p>
       </div>
@@ -107,55 +107,48 @@
 </main>
 
 <style lang="scss">
-  /* The whole artwork fits the first screen, blended into a blurred copy of itself.
-     On phones it fills the screen and a short scroll slides across it. */
-  .stage {
-    /* Width of the artwork at full stage height, and of the column left on each side of it. */
-    --art: calc((100svh - var(--bar)) * 0.7056);
-    --col: calc((100vw - var(--art)) / 2 - var(--edge) - 36px);
+  /* The artwork spans the whole screen; a short scroll moves across the rest of it. */
+  .hero {
     position: relative;
+    height: 190svh;
+  }
+  .stage {
+    position: sticky;
+    top: var(--bar);
     height: calc(100svh - var(--bar));
     overflow: hidden;
     isolation: isolate;
     background: var(--ink);
   }
-  .stage::before {
-    content: '';
-    position: absolute;
-    inset: -60px;
-    z-index: -1;
-    background: url('/images/hekate/backdrop.webp') center / cover;
-    filter: blur(28px) brightness(0.5) saturate(1.15);
-  }
   .frame {
     position: absolute;
-    top: 0;
-    bottom: 0;
-    left: 50%;
-    width: var(--art);
-    translate: -50% 0;
-    box-shadow: 0 0 80px 20px #050b08cc;
+    inset: 0;
   }
-  .title-card,
-  .aside {
+  .stage::after {
+    content: '';
     position: absolute;
-    z-index: 2;
-    top: 50%;
-    width: var(--col);
-    translate: 0 -50%;
+    inset: 0;
+    z-index: 1;
     pointer-events: none;
+    background:
+      linear-gradient(90deg, #050b08d9, transparent 60%), linear-gradient(0deg, #050b08b3, transparent 18%);
+    opacity: calc(1 - var(--p, 0) * 0.8);
   }
   .title-card {
+    position: absolute;
+    z-index: 2;
     left: var(--edge);
-    text-align: right;
-  }
-  .aside {
     right: var(--edge);
+    top: 50%;
+    translate: 0 -50%;
+    opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
+    transform: translateY(calc(var(--p, 0) * -120px));
+    pointer-events: none;
   }
   h1 {
     margin: 0;
     font:
-      400 clamp(44px, calc(var(--col) / 2.75), 168px) / 0.9 Anton,
+      400 clamp(56px, min(10.5vw, 19svh), 190px) / 0.9 Anton,
       Impact,
       sans-serif;
     letter-spacing: -0.02em;
@@ -182,22 +175,22 @@
   }
   .slogan {
     width: fit-content;
-    max-width: 100%;
-    margin: 0;
-    padding: 8px 16px;
+    margin: 22px 0 0;
+    padding: 6px 14px;
     background: var(--caption);
     color: var(--ink);
     border: 3px solid var(--ink);
     box-shadow: 5px 5px 0 var(--ink);
     font:
-      clamp(16px, calc(var(--col) / 11), 34px) / 1.15 Marker,
+      clamp(14px, 1.9vw, 30px) / 1.2 Marker,
       cursive;
     text-transform: uppercase;
+    white-space: nowrap;
     transform: rotate(-2deg);
   }
   .when {
-    margin: 28px 0 0;
-    font: 700 clamp(12px, calc(var(--col) / 24), 16px) / 1.5 var(--mono);
+    margin: 26px 0 0;
+    font: 700 clamp(12px, 1vw, 16px) / 1.5 var(--mono);
     letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--neon);
@@ -206,11 +199,12 @@
   .when b {
     display: block;
     font:
-      400 clamp(22px, calc(var(--col) / 9), 44px) / 1.05 Anton,
+      400 clamp(22px, 2.6vw, 44px) / 1.05 Anton,
       Impact,
       sans-serif;
     letter-spacing: 0.02em;
     color: var(--paper);
+    text-shadow: 2px 3px 0 var(--ink);
   }
   .credit {
     position: absolute;
@@ -242,42 +236,14 @@
   .credit a:focus-visible span {
     color: var(--amber);
   }
-  /* Narrower than 5:4 there is no room beside the artwork: it fills the stage, text on top. */
-  @media (max-aspect-ratio: 5 / 4) {
-    .stage::before {
-      content: none;
-    }
-    .frame {
-      inset: 0;
-      width: auto;
-      translate: none;
-      box-shadow: none;
-    }
+  @media (max-aspect-ratio: 3 / 4) {
     .stage::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      pointer-events: none;
       background:
         linear-gradient(#050b08e6, transparent 36%), linear-gradient(0deg, #050b08b3, transparent 16%);
-      opacity: calc(1 - var(--p, 0) * 0.75);
-    }
-    .title-card,
-    .aside {
-      left: var(--edge);
-      right: var(--edge);
-      width: auto;
-      translate: none;
-      text-align: left;
-      opacity: clamp(0, 1 - var(--p, 0) * 3.2, 1);
-      transform: translateY(calc(var(--p, 0) * -120px));
     }
     .title-card {
       top: 18px;
-    }
-    .aside {
-      top: calc(18px + 2.9em + min(12.4vw, 96px) + 14px);
+      translate: none;
     }
     h1 {
       font-size: min(12.4vw, 96px);
@@ -286,9 +252,8 @@
       display: none;
     }
     .slogan {
-      padding: 6px 14px;
+      margin-top: 12px;
       font-size: min(4.3vw, 24px);
-      white-space: nowrap;
     }
     .when {
       display: none;
@@ -300,17 +265,6 @@
     }
     .label {
       display: none;
-    }
-  }
-  /* Phones: the artwork is wider than the screen, so a short scroll slides across it. */
-  @media (max-aspect-ratio: 2 / 3) {
-    .hero {
-      position: relative;
-      height: 190svh;
-    }
-    .stage {
-      position: sticky;
-      top: var(--bar);
     }
   }
   @media (prefers-reduced-motion: reduce) {
