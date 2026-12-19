@@ -61,7 +61,7 @@
   </defs>
 
   {#if game.phase === 'intro'}
-    {#each [0, 1, 2] as i}
+    {#each [0, 1, 2] as i (i)}
       <use href="#coin" x={42 + i * 11} y={85 - i * 20} />
       <use href="#coin" x={198 - i * 11} y={85 - i * 20} />
     {/each}

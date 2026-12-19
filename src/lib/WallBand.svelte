@@ -4,7 +4,7 @@
 </script>
 
 <div class="wall" aria-hidden="true" use:pauseOffscreen>
-  {#each rows as row, i}
+  {#each rows as row, i (row)}
     <div class="row" class:reverse={i % 2 === 1}>
       <div class="track">
         {#each [0, 1] as copy (copy)}<span>{row.split(' ').join(' → ')} → </span>{/each}

@@ -245,7 +245,7 @@
           ◀
         </button>
         <div>
-          {#each ui.stages as _, i}<span class:active={game.level >= i}></span>{/each}
+          {#each ui.stages as _, i (i)}<span class:active={game.level >= i}></span>{/each}
         </div>
         <button
           aria-label="→"

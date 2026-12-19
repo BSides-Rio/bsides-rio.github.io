@@ -24,7 +24,9 @@
         </div>{/if}
       {#if data.links}
         <div class="section-links">
-          {#each data.links as link}<NeonLink href={link.url} tone="amber">{link.label}</NeonLink>{/each}
+          {#each data.links as link (link.url)}<NeonLink href={link.url} tone="amber">
+              {link.label}
+            </NeonLink>{/each}
         </div>
       {/if}
     </div>

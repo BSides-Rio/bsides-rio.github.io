@@ -10,11 +10,11 @@
 <section class="backers" aria-labelledby="backers-title">
   <Kicker>{kicker}</Kicker>
   <h2 id="backers-title">{title}</h2>
-  {#each groups as group, g}
+  {#each groups as group, g (group.label)}
     <div class="group {group.size ?? 'm'}">
       <h3>{group.label}</h3>
       <ul>
-        {#each group.items as item, i}
+        {#each group.items as item, i (item.name)}
           {#if i > 0 && item.size !== group.items[i - 1].size}<li
               class="break"
               aria-hidden="true"

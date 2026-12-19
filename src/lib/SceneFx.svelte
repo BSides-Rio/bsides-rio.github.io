@@ -3,7 +3,7 @@
   let { layer }: { layer: Layer } = $props();
 </script>
 
-{#each effects.filter((effect) => effect.layer === layer) as effect}
+{#each effects.filter((effect) => effect.layer === layer) as effect (effect.rect.join())}
   <span class="fx {effect.kind}" style={place(effect.rect)}></span>
 {/each}
 

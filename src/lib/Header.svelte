@@ -24,7 +24,7 @@
 />
 
 {#snippet links()}
-  {#each ui.navigation as [title, href]}
+  {#each ui.navigation as [title, href] (href)}
     <a {href} aria-current={current === href ? 'page' : undefined}>{title}</a>
   {/each}
 {/snippet}

@@ -18,7 +18,7 @@
     <Terminal status="page ▮ decommissioned">
       <p>{ui.notFound.text}</p>
       <nav aria-label={ui.menu}>
-        {#each ui.navigation as [title, href]}<a {href}>→ {title}</a>{/each}
+        {#each ui.navigation as [title, href] (href)}<a {href}>→ {title}</a>{/each}
       </nav>
     </Terminal>
   </div>

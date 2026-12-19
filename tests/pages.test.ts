@@ -1,5 +1,4 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { existsSync } from 'node:fs';
 import { createRawSnippet, flushSync, mount, unmount } from 'svelte';
 import Layout from '../src/routes/+layout.svelte';
 import Page from '../src/routes/[slug]/+page.svelte';

@@ -42,7 +42,7 @@
   aria-hidden={label ? undefined : 'true'}
 >
   <div class="canvas" style:--art-w={W} style:--art-h={H}>
-    {#each layers as layer}
+    {#each layers as layer (layer.name)}
       <div class="layer {layer.name}" style:--d={layer.depth}>
         <img
           src={source(layer.name)}

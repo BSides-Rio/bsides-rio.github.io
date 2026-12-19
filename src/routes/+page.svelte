@@ -87,7 +87,7 @@
       <Kicker>BSides Rio // 2027</Kicker>
       {@html data.html}
       <div class="links">
-        {#each data.links ?? [] as link}
+        {#each data.links ?? [] as link (link.url)}
           <NeonLink href={link.url}>{link.label}</NeonLink>
         {/each}
       </div>
