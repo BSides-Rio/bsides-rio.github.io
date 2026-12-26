@@ -1,11 +1,7 @@
-import type { HandleClientError } from '@sveltejs/kit/hooks';
-import { report, start } from '#lib/analytics.ts';
+import { start } from '#lib/analytics.ts';
 
+/** Analytics loads after the page, so it never delays the first paint. */
 export function init() {
-  if (document.readyState === 'complete') start();
-  else addEventListener('load', () => start(), { once: true });
+  if (document.readyState === 'complete') void start();
+  else addEventListener('load', () => void start(), { once: true });
 }
-
-export const handleError: HandleClientError = ({ error }) => {
-  void report(error);
-};

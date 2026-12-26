@@ -4,7 +4,9 @@ import { assertInert, CONTENT_POLICY, trusted } from '../src/lib/trusted.ts';
 afterEach(() => vi.unstubAllGlobals());
 
 it('passes our Markdown through', () => {
-  const html = '<h2>Online = bom</h2><p><a href="https://example.com/?on=1">javascript</a></p>';
+  const html =
+    '<h2>Online = bom</h2><p>JavaScript: o lado bom, onde = aqui</p>' +
+    '<p><a href="https://example.com/?on=1&amp;src=javascript:x">javascript: href= onclick=</a></p>';
   expect(trusted(html)).toBe(html);
 });
 
@@ -17,6 +19,10 @@ it.each([
   '<img src=x onerror=alert(1)>',
   '<img src=x onerror = alert(1)>',
   '<a href="JavaScript:alert(1)">x</a>',
+  "<a class=x href = ' javascript:alert(1)'>x</a>",
+  '<img src=javascript:alert(1)>',
+  '<form action="javascript:alert(1)">',
+  '<div class="a" onclick="x()">',
 ])('rejects %s', (html) => expect(() => trusted(html)).toThrow('Content cannot carry scripts'));
 
 it('goes through its own policy in browsers with Trusted Types', async () => {

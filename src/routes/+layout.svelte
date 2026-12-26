@@ -4,12 +4,16 @@
   import ui from '../../content/ui.json';
   import Header from '#lib/Header.svelte';
   import Footer from '#lib/Footer.svelte';
+  import { pageview } from '#lib/analytics.ts';
 
   import '../styles/site.scss';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();
   let header = $state<ReturnType<typeof Header>>();
-  afterNavigate(() => header?.close());
+  afterNavigate(() => {
+    header?.close();
+    void pageview();
+  });
   onNavigate((navigation) => {
     if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     return new Promise<void>((resolve) => {

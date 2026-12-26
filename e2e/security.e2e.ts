@@ -34,18 +34,27 @@ const stored = (page: Page) =>
 test.describe('analytics', () => {
   test.skip(!hasToken, 'the build has no analytics token');
 
-  test('counts visits without cookies, storage or the unlisted game address', async ({ page, context }) => {
+  test('counts visits without cookies, storage, ad identifiers or the unlisted game address', async ({
+    page,
+    context,
+  }) => {
     const sent = await publish(context);
-    await page.goto(`${SITE}/contato.html?email=someone@example.com`);
-    await expect.poll(() => sent.join(), { timeout: 15000 }).toContain('$pageview');
+    const all = () => sent.join('\n');
+    await page.goto(`${SITE}/contato.html?email=someone@example.com&fbclid=click-id&utm_source=instagram`);
+    await expect.poll(all, { timeout: 15000 }).toContain('"$pathname":"/contato.html"');
+    await page.locator('footer a[href="/privacidade.html"]').click();
+    await expect.poll(all, { timeout: 15000 }).toContain('"$pathname":"/privacidade.html"');
     await page.goto(`${SITE}/${game}/`);
     await page.locator('button.action').click();
-    await expect.poll(() => sent.join(), { timeout: 15000 }).toContain('game_started');
-    const everything = sent.join('\n');
-    expect(everything).toContain('/[game]');
-    expect(everything).not.toContain(game);
-    expect(everything).not.toContain('someone@example.com');
-    expect(everything).not.toMatch(/\$autocapture|\$snapshot|\$identify|\$screen_width/);
+    await expect.poll(all, { timeout: 15000 }).toContain('game_started');
+    expect(all()).toContain('/[game]');
+    expect(all()).toContain('"utm_source":"instagram"');
+    expect(all()).toContain('"$cookieless_mode":true');
+    expect(all()).not.toContain(game);
+    expect(all()).not.toContain('someone@example.com');
+    expect(all()).not.toContain('click-id');
+    expect(all()).not.toMatch(/\$autocapture|\$snapshot|\$identify|\$exception|\$screen_width|\$referrer/);
+    expect(all().match(/"event":"\$pageview"/g)).toHaveLength(3);
     expect(new Set(sent.map((request) => new URL(request.split(' ')[0]).host))).toEqual(
       new Set(['us.i.posthog.com']),
     );
@@ -66,6 +75,11 @@ test.describe('analytics', () => {
       expect(sent).toEqual([]);
     });
   }
+});
+
+test('ships analytics whenever the build was given a token', () => {
+  test.skip(!process.env.PUBLIC_POSTHOG_PROJECT_TOKEN, 'this environment has no token');
+  expect(hasToken).toBe(true);
 });
 
 test('sends nothing outside the published site', async ({ page }) => {
@@ -121,4 +135,20 @@ test('isolates every link that opens a new tab', async ({ page }) => {
   await page.goto('/');
   for (const link of await page.locator('a[target="_blank"]').all())
     await expect(link).toHaveAttribute('rel', /noopener/);
+});
+
+test('loads third-party files in the archived editions only with an integrity hash', async ({ page }) => {
+  const external = /<(?:link|script)\b[^>]*\b(?:href|src)="https?:\/\/[^>]*>/g;
+  const pages = readdirSync('build', { recursive: true }).filter(
+    (file): file is string => typeof file === 'string' && /^202[56]\/.*\.html$/.test(file),
+  );
+  expect(pages.length).toBeGreaterThan(40);
+  for (const file of pages)
+    for (const [tag] of readFileSync(join('build', file), 'utf8').matchAll(external))
+      expect(tag, file).toMatch(/integrity="?sha384-[^"]+"? crossorigin="?anonymous/);
+  await page.goto('/2026/');
+  const rules = await page.evaluate(
+    () => [...document.styleSheets].find((sheet) => sheet.href?.includes('jsdelivr'))?.cssRules.length,
+  );
+  expect(rules).toBeGreaterThan(1000);
 });

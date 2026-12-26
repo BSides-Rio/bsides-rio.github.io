@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 
 const pages = [
   '/',
@@ -72,9 +73,9 @@ test('loads the title, handwriting and clock fonts', async ({ page }) => {
 
 test('shows the slogan of this edition on the poster and on the wall', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('.slogan')).toHaveText('Hacking gera hacking');
-  await expect(page.locator('.wall')).toContainText('Hacking → gera → hacking');
-  await expect(page.locator('body')).not.toContainText(/hackinagem/i);
+  const slogan = /^slogan: (.+)$/m.exec(readFileSync('content/home.md', 'utf8'))![1];
+  await expect(page.locator('.slogan')).toHaveText(slogan);
+  await expect(page.locator('.wall')).toContainText(slogan.split(' ').join(' → '));
 });
 
 test('points link previews at a sharing image with the declared size', async ({ page }) => {

@@ -1,11 +1,15 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const client = { init: vi.fn(), capture: vi.fn(), captureException: vi.fn() };
+const client = { init: vi.fn(), capture: vi.fn() };
 let analytics: typeof import('../src/lib/analytics.ts');
 
 beforeEach(async () => {
   vi.resetModules();
-  vi.stubGlobal('location', { hostname: 'bsides.rio.br' });
+  vi.stubGlobal('location', {
+    hostname: 'bsides.rio.br',
+    origin: 'https://bsides.rio.br',
+    pathname: '/a.html',
+  });
   analytics = await import('../src/lib/analytics.ts');
 });
 afterEach(() => {
@@ -13,38 +17,70 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-it('starts with the private settings, then sends events and errors', async () => {
+it('starts with the private settings and sends events', async () => {
   const { analyticsConfig } = await import('../src/lib/privacy.ts');
-  analytics.start('token', async () => client);
+  await analytics.start('token', async () => client);
   await analytics.track('game_started', { level: 1 });
-  const error = new Error('x');
-  await analytics.report(error);
   expect(client.init).toHaveBeenCalledExactlyOnceWith('token', analyticsConfig);
   expect(client.capture).toHaveBeenCalledExactlyOnceWith('game_started', { level: 1 });
-  expect(client.captureException).toHaveBeenCalledExactlyOnceWith(error);
+});
+
+it('holds events until the client loads, with the address of the page they came from', async () => {
+  document.title = 'Primeira';
+  const first = analytics.pageview();
+  vi.stubGlobal('location', {
+    hostname: 'bsides.rio.br',
+    origin: 'https://bsides.rio.br',
+    pathname: '/b.html',
+  });
+  document.title = 'Segunda';
+  expect(client.capture).not.toHaveBeenCalled();
+  await analytics.start('token', async () => client);
+  await first;
+  expect(client.capture).toHaveBeenCalledExactlyOnceWith('$pageview', {
+    $current_url: 'https://bsides.rio.br/a.html',
+    $pathname: '/a.html',
+    title: 'Primeira',
+  });
 });
 
 it('loads nothing without a token or away from the published site', async () => {
   const load = vi.fn(async () => client);
-  analytics.start('', load);
+  await analytics.start('', load);
   vi.stubGlobal('location', { hostname: 'localhost' });
-  analytics.start('token', load);
+  await analytics.start('token', load);
   await analytics.track('game_started');
-  await analytics.report(new Error('x'));
   expect(load).not.toHaveBeenCalled();
   expect(client.capture).not.toHaveBeenCalled();
 });
 
-it('keeps the site working when the client is blocked', async () => {
-  analytics.start('token', () => Promise.reject(new Error('blocked')));
+const broken = {
+  ...client,
+  init: vi.fn(() => {
+    throw new Error('broken');
+  }),
+};
+
+it.each([
+  ['is blocked', () => Promise.reject(new Error('blocked'))],
+  ['fails to start', async () => broken],
+])('keeps the site working when the client %s', async (_, load) => {
+  await analytics.start('token', load);
   await expect(analytics.track('game_started')).resolves.toBeUndefined();
-  await expect(analytics.report(new Error('x'))).resolves.toBeUndefined();
+  expect(client.capture).not.toHaveBeenCalled();
 });
 
-it('waits for the page to load before starting, and reports page errors', async () => {
+it('loads the slim client by default', async () => {
+  vi.doMock('posthog-js/dist/module.slim.js', () => ({ default: client }));
+  await analytics.start('token');
+  await analytics.track('game_won');
+  expect(client.capture).toHaveBeenCalledExactlyOnceWith('game_won', undefined);
+  vi.doUnmock('posthog-js/dist/module.slim.js');
+});
+
+it('waits for the page to load before starting', async () => {
   const start = vi.fn();
-  const report = vi.fn();
-  vi.doMock('../src/lib/analytics.ts', () => ({ start, report }));
+  vi.doMock('../src/lib/analytics.ts', () => ({ start }));
   const hooks = await import('../src/hooks.client.ts');
   const state = vi.spyOn(document, 'readyState', 'get').mockReturnValue('loading');
   hooks.init();
@@ -54,18 +90,7 @@ it('waits for the page to load before starting, and reports page errors', async 
   state.mockReturnValue('complete');
   hooks.init();
   expect(start).toHaveBeenCalledTimes(2);
-  const error = new Error('x');
-  await hooks.handleError({ error } as never);
-  expect(report).toHaveBeenCalledExactlyOnceWith(error);
   vi.doUnmock('../src/lib/analytics.ts');
-});
-
-it('loads the slim client by default', async () => {
-  vi.doMock('posthog-js/dist/module.slim.js', () => ({ default: client }));
-  analytics.start('token');
-  await analytics.track('game_won');
-  expect(client.capture).toHaveBeenCalledExactlyOnceWith('game_won', undefined);
-  vi.doUnmock('posthog-js/dist/module.slim.js');
 });
 
 it('measures clicks on sponsors and buttons', async () => {

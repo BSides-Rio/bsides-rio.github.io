@@ -58,15 +58,15 @@ Raise the minimums in `vitest.config.ts` and `stryker.config.json` as the suite 
 
 ## Analytics and privacy
 
-PostHog counts visits, clicks on buttons and sponsors, the cat secret and the game. `src/lib/privacy.ts` holds the settings and the list of allowed events. It uses no cookies or browser storage, records no screens and creates no profiles. It removes query strings and the unlisted game address before sending. Nothing is sent from a local copy, or when the visitor turns on Do Not Track or Global Privacy Control.
+PostHog counts visits, clicks on buttons and sponsors, the cat secret and the game. `src/lib/privacy.ts` holds the settings and the list of allowed events. It uses no cookies or browser storage, records no screens and creates no profiles. It removes query strings, ad click identifiers and the unlisted game address before sending. Nothing is sent from a local copy, or when the visitor turns on Do Not Track or Global Privacy Control.
 
-The build reads `PUBLIC_POSTHOG_PROJECT_TOKEN`. Set it under Settings → Secrets and variables → Actions → Variables. Without it, analytics stays off. In the PostHog project, turn on cookieless mode, or PostHog discards every event, and turn on Discard IP data. When you add an event, add it to `EVENTS` and to `content/privacy.md`.
+The build reads `PUBLIC_POSTHOG_PROJECT_TOKEN`. Set it under Settings → Secrets and variables → Actions → Variables. Without it, analytics stays off. In the PostHog project, turn on cookieless mode, or PostHog discards every event, and turn on Discard IP data. Events go through `track` in `src/lib/analytics.ts`. When you add an event or a property, add it to the lists in `src/lib/privacy.ts` and to `content/privacy.md`, or it never leaves the browser.
 
 ## Security
 
 `vite.config.ts` sets a content security policy that denies everything by default, allows inline scripts only by hash and requires Trusted Types. Wrap any `{@html}` in `trusted()`. GitHub Pages cannot send custom headers, so the policy lives in a meta tag and cannot block framing by other sites.
 
-`.github/workflows/security.yml` runs Gitleaks, CodeQL, zizmor and Dependency Review before each deploy. `e2e/security.e2e.ts` checks the policy and the analytics limits in a browser. See [SECURITY.md](SECURITY.md) to report a vulnerability.
+`.github/workflows/security.yml` runs Gitleaks, CodeQL, zizmor and Dependency Review before each deploy. `e2e/security.e2e.ts` checks the policy and the analytics limits in a browser. The archived editions load Tailwind from jsDelivr with a subresource integrity hash, so a changed file is refused. See [SECURITY.md](SECURITY.md) to report a vulnerability.
 
 ## Unlisted game
 

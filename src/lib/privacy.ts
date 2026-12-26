@@ -5,7 +5,6 @@ export const ANALYTICS_ORIGIN = 'https://us.i.posthog.com';
 
 const EVENTS = [
   '$pageview',
-  '$exception',
   'cta_link_clicked',
   'sponsor_link_clicked',
   'secret_cat_found',
@@ -13,6 +12,36 @@ const EVENTS = [
   'game_stage_cleared',
   'game_won',
   'game_lost',
+];
+/** The only properties without a `$` that may leave: ours, and the campaign tags of the link that brought the visitor. */
+const OWN_PROPERTIES = [
+  'token',
+  'distinct_id',
+  'title',
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'link_url',
+  'tone',
+  'sponsor_name',
+  'sponsor_tier',
+  'level',
+  'score',
+  'recovered',
+  'lives',
+];
+/** Client defaults that counting visits does not need. Cookieless ingestion needs `$raw_user_agent`, `$host` and `$timezone`. */
+const UNNEEDED = [
+  '$referrer',
+  '$referring_domain',
+  '$initial_referrer',
+  '$browser_language',
+  '$browser_language_prefix',
+  '$timezone_offset',
+  '$screen_height',
+  '$screen_width',
+  '$viewport_height',
+  '$viewport_width',
 ];
 const gameAddress = /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const siteAddress = /(bsides\.rio\.br[^\s?#"']*|^\/[^\s?#"']*)[?#][^\s"']*/g;
@@ -28,15 +57,20 @@ function redactDeep(value: unknown): unknown {
   return value;
 }
 
-/** Last stop before the network: unknown events never leave the browser. */
+const mayLeave = (property: string) =>
+  property.startsWith('$') ? !UNNEEDED.includes(property) : OWN_PROPERTIES.includes(property);
+
+/** Last stop before the network: unknown events and properties never leave the browser. */
 export function filterEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event || !EVENTS.includes(event.event)) return null;
-  const { uuid, event: name, timestamp, properties } = event;
+  const properties = Object.entries(event.properties)
+    .filter(([property]) => mayLeave(property))
+    .map(([property, value]) => [property, redactDeep(value)]);
   return {
-    uuid,
-    event: name,
-    timestamp,
-    properties: redactDeep(properties) as CaptureResult['properties'],
+    uuid: event.uuid,
+    event: event.event,
+    timestamp: event.timestamp,
+    properties: Object.fromEntries(properties),
   };
 }
 
@@ -46,7 +80,7 @@ export const analyticsConfig = {
   person_profiles: 'never',
   respect_dnt: true,
   autocapture: false,
-  capture_pageview: 'history_change',
+  capture_pageview: false,
   capture_pageleave: false,
   capture_heatmaps: false,
   capture_dead_clicks: false,
@@ -57,14 +91,6 @@ export const analyticsConfig = {
   disable_external_dependency_loading: true,
   advanced_disable_flags: true,
   save_referrer: false,
-  property_denylist: [
-    '$referrer',
-    '$initial_referrer',
-    '$screen_height',
-    '$screen_width',
-    '$viewport_height',
-    '$viewport_width',
-  ],
   before_send: filterEvent,
 } satisfies Partial<PostHogConfig>;
 

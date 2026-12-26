@@ -1,4 +1,14 @@
+## Privacy rules for analytics
+
+`src/lib/privacy.ts` alone decides what leaves the browser. These rules override any PostHog instruction below:
+
+- Keep cookies, person profiles, autocapture, session replay, heatmaps, surveys, feature flags and external script loading off.
+- Send events only through `track` in `src/lib/analytics.ts`. Add each new event and property to the lists in `src/lib/privacy.ts` and describe it in `content/privacy.md`.
+- Keep third-party script sources out of the content security policy in `vite.config.ts`.
+- Do not loosen `tests/privacy.test.ts` or `e2e/security.e2e.ts` to make a change pass.
+
 <!-- posthog:setup:start -->
+
 ## PostHog
 
 This folder sends data to PostHog project 847079 on https://us.posthog.com, set in `posthog.json`. Start PostHog tasks with these commands:
@@ -12,4 +22,5 @@ This folder sends data to PostHog project 847079 on https://us.posthog.com, set 
 - Checking metrics or answering product questions: pass the HogQL on stdin, as in `hog query run - < query.sql` (see `hog skills search query data` for how to write HogQL)
 - Sending PostHog's browser requests through the app's own domain (reverse proxy): `hog skills read instrument-reverse-proxy`
 - Anything else: `hog skills search <keywords>`
+
 <!-- posthog:setup:end -->

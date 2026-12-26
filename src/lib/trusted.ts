@@ -2,7 +2,9 @@ type Policy = { createHTML(html: string): unknown };
 type Factory = { createPolicy(name: string, rules: { createHTML(html: string): string }): Policy };
 
 export const CONTENT_POLICY = 'site-content';
-const executable = /<(script|iframe|object|embed)\b|\son\w+\s*=|javascript:/i;
+/** A tripwire for our own Markdown, not a sanitizer: it only looks inside tags, so prose is free. */
+const executable =
+  /<(script|iframe|object|embed)\b|<[^>]*\son\w+\s*=|<[^>]*\s(href|src|action)\s*=\s*["']?\s*javascript:/i;
 
 export function assertInert(html: string) {
   if (executable.test(html)) throw new TypeError('Content cannot carry scripts');

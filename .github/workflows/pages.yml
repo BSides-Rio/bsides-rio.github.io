@@ -52,6 +52,8 @@ jobs:
       - name: HTML lint rules on the built pages
         run: npm run lint:html
       - name: End-to-end, UX and UI tests against the production build
+        env:
+          PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.PUBLIC_POSTHOG_PROJECT_TOKEN }}
         run: |
           npx playwright install --with-deps chromium
           npm run e2e

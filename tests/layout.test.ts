@@ -12,7 +12,9 @@ const state = vi.hoisted(() => ({
   page: { url: new URL('https://bsides.rio.br/contato.html'), params: {} as Record<string, string> },
   navigate: undefined as undefined | ((navigation: { complete: Promise<void> }) => unknown),
   arrived: undefined as undefined | (() => void),
+  pageview: vi.fn(),
 }));
+vi.mock('../src/lib/analytics.ts', () => ({ pageview: state.pageview, track: vi.fn() }));
 vi.mock('$app/state', () => ({ page: state.page }));
 vi.mock('$app/navigation', () => ({
   afterNavigate: (fn: () => void) => (state.arrived = fn),
@@ -75,9 +77,11 @@ describe('Layout', () => {
     button.click();
     flushSync();
     expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(state.pageview).not.toHaveBeenCalled();
     state.arrived!();
     flushSync();
     expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(state.pageview).toHaveBeenCalledOnce();
   });
 
   it('skips view transitions when unsupported or when motion is reduced', () => {
