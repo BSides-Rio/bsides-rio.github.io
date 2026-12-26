@@ -89,6 +89,11 @@ describe('filterEvent', () => {
       $host: 'bsides.rio.br',
       $timezone: 'America/Sao_Paulo',
       $cookieless_mode: true,
+      $initialization_time: 't',
+      $session_id: 's',
+      $window_id: 'w',
+      $sessions: 1,
+      $initial: 1,
     };
     expect(sent(kept)).toEqual(kept);
   });
@@ -104,6 +109,11 @@ describe('filterEvent', () => {
     '$referrer',
     '$referring_domain',
     '$initial_referrer',
+    '$initial_utm_source',
+    '$session_entry_referrer',
+    '$session_entry_referring_domain',
+    '$session_entry_url',
+    '$session_entry_fbclid',
     '$browser_language',
     '$browser_language_prefix',
     '$timezone_offset',
@@ -126,10 +136,16 @@ it('measures only on the published site and only without an objection', () => {
   expect(mayMeasure('localhost', visitor(null))).toBe(false);
 });
 
-it('keeps every tracking feature off', () => {
+it('keeps every tracking feature off and cookies off until the visitor accepts', () => {
   expect(analyticsConfig).toEqual({
     api_host: 'https://us.i.posthog.com',
-    cookieless_mode: 'always',
+    cookieless_mode: 'on_reject',
+    opt_out_capturing_by_default: true,
+    opt_out_persistence_by_default: true,
+    cross_subdomain_cookie: false,
+    secure_cookie: true,
+    cookie_expiration: 180,
+    persistence: 'cookie',
     person_profiles: 'never',
     respect_dnt: true,
     autocapture: false,

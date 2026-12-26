@@ -13,8 +13,15 @@ const state = vi.hoisted(() => ({
   navigate: undefined as undefined | ((navigation: { complete: Promise<void> }) => unknown),
   arrived: undefined as undefined | (() => void),
   pageview: vi.fn(),
+  answer: vi.fn(),
+  asks: false,
 }));
-vi.mock('../src/lib/analytics.ts', () => ({ pageview: state.pageview, track: vi.fn() }));
+vi.mock('../src/lib/analytics.ts', () => ({
+  pageview: state.pageview,
+  track: vi.fn(),
+  answer: state.answer,
+  asksConsent: () => state.asks,
+}));
 vi.mock('$app/state', () => ({ page: state.page }));
 vi.mock('$app/navigation', () => ({
   afterNavigate: (fn: () => void) => (state.arrived = fn),
@@ -27,7 +34,18 @@ let mounted: Record<string, unknown> | undefined;
 const motion = (reduced: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduced }));
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    },
+  );
   state.page.params = {};
+  state.asks = false;
+  localStorage.clear();
+  vi.clearAllMocks();
   motion(false);
 });
 afterEach(async () => {
@@ -82,6 +100,37 @@ describe('Layout', () => {
     flushSync();
     expect(button.getAttribute('aria-expanded')).toBe('false');
     expect(state.pageview).toHaveBeenCalledOnce();
+  });
+
+  it('asks about cookies once, where visits are measured', () => {
+    layout();
+    expect(target.querySelector('.consent')).toBeNull();
+    expect(target.querySelector('footer button')).toBeNull();
+    state.asks = true;
+    layout();
+    expect(target.querySelectorAll('.consent')).toHaveLength(1);
+    expect(document.activeElement).not.toBe(target.querySelector('.consent'));
+    target.querySelector<HTMLButtonElement>('.consent button')!.click();
+    flushSync();
+    expect(state.answer).toHaveBeenCalledExactlyOnceWith('granted');
+    expect(target.querySelector('.consent')).toBeNull();
+    expect(document.activeElement).not.toBe(target.querySelector('footer button'));
+  });
+
+  it('lets the visitor change the answer from the footer', () => {
+    state.asks = true;
+    localStorage.setItem('consent', 'granted');
+    layout();
+    expect(target.querySelector('.consent')).toBeNull();
+    const reopen = target.querySelector<HTMLButtonElement>('footer button')!;
+    reopen.click();
+    flushSync();
+    expect(document.activeElement).toBe(target.querySelector('.consent'));
+    target.querySelectorAll<HTMLButtonElement>('.consent button')[1].click();
+    flushSync();
+    expect(state.answer).toHaveBeenCalledExactlyOnceWith('denied');
+    expect(target.querySelector('.consent')).toBeNull();
+    expect(document.activeElement).toBe(reopen);
   });
 
   it('skips view transitions when unsupported or when motion is reduced', () => {

@@ -4,12 +4,29 @@
   import ui from '../../content/ui.json';
   import Header from '#lib/Header.svelte';
   import Footer from '#lib/Footer.svelte';
-  import { pageview } from '#lib/analytics.ts';
+  import { onMount } from 'svelte';
+  import Consent from '#lib/Consent.svelte';
+  import { answer, asksConsent, pageview } from '#lib/analytics.ts';
+  import { readChoice, type Choice } from '#lib/consent.ts';
 
   import '../styles/site.scss';
   import type { LayoutProps } from './$types';
   let { children }: LayoutProps = $props();
   let header = $state<ReturnType<typeof Header>>();
+  let footer = $state<ReturnType<typeof Footer>>();
+  let canAsk = $state(false);
+  let asking = $state<'first' | 'again' | false>(false);
+  let bannerHeight = $state(0);
+  onMount(() => {
+    canAsk = asksConsent();
+    if (canAsk && !readChoice()) asking = 'first';
+  });
+  function choose(choice: Choice) {
+    const reopened = asking === 'again';
+    asking = false;
+    void answer(choice);
+    if (reopened) footer?.focusCookies();
+  }
   afterNavigate(() => {
     header?.close();
     void pageview();
@@ -39,12 +56,14 @@
 {#if page.params?.game}
   {@render children()}
 {:else}
-  <div class="site">
+  <!-- Room under the footer, so the banner never covers a control the visitor can scroll to. -->
+  <div class="site" style:padding-bottom={asking ? `${bannerHeight + 32}px` : undefined}>
     <a class="skip" href="#content">{ui.skipToContent}</a>
     <Header bind:this={header} current={page.url.pathname} />
     <div class="grow" id="content">
       {@render children()}
     </div>
-    <Footer />
+    <Footer bind:this={footer} onCookies={canAsk ? () => (asking = 'again') : undefined} />
+    {#if asking}<Consent onchoose={choose} focused={asking === 'again'} bind:height={bannerHeight} />{/if}
   </div>
 {/if}

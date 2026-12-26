@@ -34,7 +34,6 @@ const OWN_PROPERTIES = [
 const UNNEEDED = [
   '$referrer',
   '$referring_domain',
-  '$initial_referrer',
   '$browser_language',
   '$browser_language_prefix',
   '$timezone_offset',
@@ -43,6 +42,8 @@ const UNNEEDED = [
   '$viewport_height',
   '$viewport_width',
 ];
+/** With the cookie, the client repeats where the visit and the visitor first came from, ad identifiers included. */
+const UNNEEDED_FAMILIES = ['$session_entry_', '$initial_'];
 const gameAddress = /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
 const siteAddress = /(bsides\.rio\.br[^\s?#"']*|^\/[^\s?#"']*)[?#][^\s"']*/g;
 
@@ -58,7 +59,9 @@ function redactDeep(value: unknown): unknown {
 }
 
 const mayLeave = (property: string) =>
-  property.startsWith('$') ? !UNNEEDED.includes(property) : OWN_PROPERTIES.includes(property);
+  property.startsWith('$')
+    ? !UNNEEDED.includes(property) && !UNNEEDED_FAMILIES.some((family) => property.startsWith(family))
+    : OWN_PROPERTIES.includes(property);
 
 /** Last stop before the network: unknown events and properties never leave the browser. */
 export function filterEvent(event: CaptureResult | null): CaptureResult | null {
@@ -76,7 +79,13 @@ export function filterEvent(event: CaptureResult | null): CaptureResult | null {
 
 export const analyticsConfig = {
   api_host: ANALYTICS_ORIGIN,
-  cookieless_mode: 'always',
+  cookieless_mode: 'on_reject',
+  opt_out_capturing_by_default: true,
+  opt_out_persistence_by_default: true,
+  cross_subdomain_cookie: false,
+  secure_cookie: true,
+  cookie_expiration: 180,
+  persistence: 'cookie',
   person_profiles: 'never',
   respect_dnt: true,
   autocapture: false,

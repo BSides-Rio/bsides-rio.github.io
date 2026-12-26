@@ -11,6 +11,15 @@
   "logo": "BSidesRJ Logo",
   "menu": "Menu principal",
   "privacy": "Privacidade",
+  "consent": {
+    "title": "Cookies",
+    "text": "Contamos as visitas sem cookies. Se você aceitar, um cookie nos mostra quando você volta.",
+    "kept": "Só a sua escolha e o recorde do jogo ficam guardados no navegador de qualquer jeito.",
+    "accept": "Aceitar",
+    "deny": "Negar",
+    "more": "Saiba mais",
+    "change": "Cookies"
+  },
   "archives": "Edições anteriores",
   "copyright": "© 2025 - 2027 | BSides Rio de Janeiro - Todos os direitos reservados.",
   "countdown": "Tempo até o dia da BSides Rio",

@@ -1,5 +1,10 @@
 <script lang="ts">
   import ui from '../../content/ui.json';
+  let { onCookies }: { onCookies?: () => void } = $props();
+  let cookies = $state<HTMLButtonElement>();
+  export function focusCookies() {
+    cookies?.focus();
+  }
 </script>
 
 <footer class="site-footer">
@@ -8,7 +13,12 @@
     <a href="/2025/">2025 ↗</a>
     <a href="/2026/">2026 ↗</a>
   </nav>
-  <a href="/privacidade.html">{ui.privacy}</a>
+  <div class="legal">
+    <a href="/privacidade.html">{ui.privacy}</a>
+    {#if onCookies}
+      <button type="button" bind:this={cookies} onclick={onCookies}>{ui.consent.change}</button>
+    {/if}
+  </div>
   <small>{ui.copyright}</small>
 </footer>
 
@@ -25,18 +35,21 @@
     font: 700 13px/1.4 var(--mono);
     color: #b7c9b8;
   }
-  nav {
+  nav,
+  .legal {
     display: flex;
     align-items: center;
     gap: 18px;
   }
-  a {
+  a,
+  button {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
     color: var(--paper);
   }
-  a:hover {
+  a:hover,
+  button:hover {
     color: var(--neon);
   }
   small {

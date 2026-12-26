@@ -1,10 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-const client = { init: vi.fn(), capture: vi.fn() };
+const client = { init: vi.fn(), capture: vi.fn(), opt_in_capturing: vi.fn(), opt_out_capturing: vi.fn() };
 let analytics: typeof import('../src/lib/analytics.ts');
 
 beforeEach(async () => {
   vi.resetModules();
+  localStorage.clear();
   vi.stubGlobal('location', {
     hostname: 'bsides.rio.br',
     origin: 'https://bsides.rio.br',
@@ -42,6 +43,60 @@ it('holds events until the client loads, with the address of the page they came 
     $pathname: '/a.html',
     title: 'Primeira',
   });
+});
+
+it('leaves cookies off until the visitor answers, then applies the answer at once', async () => {
+  await analytics.start('token', async () => client);
+  expect(client.opt_in_capturing).not.toHaveBeenCalled();
+  expect(client.opt_out_capturing).not.toHaveBeenCalled();
+  await analytics.answer('granted');
+  expect(localStorage.getItem('consent')).toBe('granted');
+  expect(client.opt_in_capturing).toHaveBeenCalledExactlyOnceWith({ captureEventName: false });
+  expect(client.opt_out_capturing).not.toHaveBeenCalled();
+  sessionStorage.setItem('ph_phc_x_window_id', 'w');
+  await analytics.answer('denied');
+  expect(localStorage.getItem('consent')).toBe('denied');
+  expect(client.opt_out_capturing).toHaveBeenCalledOnce();
+  expect(sessionStorage.getItem('ph_phc_x_window_id')).toBeNull();
+  expect(client.opt_in_capturing).toHaveBeenCalledOnce();
+});
+
+it.each([
+  ['granted', 1, 0],
+  ['denied', 0, 1],
+  ['anything else', 0, 0],
+])('restores a saved answer of %s on the next visit', async (saved, accepted, refused) => {
+  localStorage.setItem('consent', saved);
+  await analytics.start('token', async () => client);
+  expect(client.opt_in_capturing).toHaveBeenCalledTimes(accepted);
+  expect(client.opt_out_capturing).toHaveBeenCalledTimes(refused);
+});
+
+it('remembers the answer even when the client is blocked or refuses it', async () => {
+  const waiting = analytics.answer('granted');
+  expect(localStorage.getItem('consent')).toBe('granted');
+  await analytics.start('token', () => Promise.reject(new Error('blocked')));
+  await expect(waiting).resolves.toBeUndefined();
+  vi.resetModules();
+  analytics = await import('../src/lib/analytics.ts');
+  localStorage.clear();
+  const refusing = { ...client, opt_out_capturing: vi.fn(() => { throw new Error('broken'); }) }; // prettier-ignore
+  await analytics.start('token', async () => refusing);
+  await expect(analytics.answer('denied')).resolves.toBeUndefined();
+  expect(refusing.opt_out_capturing).toHaveBeenCalledOnce();
+  expect(localStorage.getItem('consent')).toBe('denied');
+});
+
+it('asks about cookies only where visits are measured', () => {
+  expect(analytics.asksConsent('token')).toBe(true);
+  expect(analytics.asksConsent('')).toBe(false);
+  vi.stubGlobal('navigator', { doNotTrack: '1' });
+  expect(analytics.asksConsent('token')).toBe(false);
+  vi.stubGlobal('navigator', { globalPrivacyControl: true });
+  expect(analytics.asksConsent('token')).toBe(false);
+  vi.stubGlobal('navigator', {});
+  vi.stubGlobal('location', { hostname: 'localhost' });
+  expect(analytics.asksConsent('token')).toBe(false);
 });
 
 it('loads nothing without a token or away from the published site', async () => {
