@@ -32,7 +32,7 @@ async function publish(context: BrowserContext) {
     const { pathname, search } = new URL(route.request().url());
     await route.fulfill({ response: await route.fetch({ url: LOCAL + pathname + search }) });
   });
-  await context.route(/posthog\.com/, async (route) => {
+  await context.route(/^https?:\/\/([^/?#]+\.)?posthog\.com(?:[/?#:]|$)/, async (route) => {
     const body = route.request().postDataBuffer() ?? Buffer.alloc(0);
     const text = body[0] === 0x1f && body[1] === 0x8b ? gunzipSync(body).toString() : body.toString();
     sent.push(route.request().url() + ' ' + decodeURIComponent(text.replace(/%(?![0-9a-f]{2})/gi, '%25')));
