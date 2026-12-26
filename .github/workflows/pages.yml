@@ -12,7 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   security:
-    uses: ./.github/workflows/security.yml
+    uses: $/.github/workflows/security.yml
     permissions:
       contents: read
       security-events: write
