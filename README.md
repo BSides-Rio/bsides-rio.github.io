@@ -58,7 +58,7 @@ Raise the minimums in `vitest.config.ts` and `stryker.config.json` as the suite 
 
 ## Analytics and privacy
 
-PostHog counts visits, clicks on buttons and sponsors, the cat secret and the game. `src/lib/privacy.ts` holds the settings and the list of allowed events. It sets a cookie only after the visitor accepts it in the banner (`src/lib/Consent.svelte`); without an answer, or after a refusal, it counts visits with no cookie. It records no screens and creates no profiles. It removes query strings, ad click identifiers and the unlisted game address before sending. Nothing is sent from a local copy, or when the visitor turns on Do Not Track or Global Privacy Control.
+PostHog counts visits, clicks on buttons and sponsors, the cat secret and the game. `src/lib/privacy.ts` holds the settings and the list of allowed events. It stores a visitor identifier, in local storage and never in a cookie, only after the visitor accepts it in the banner (`src/lib/Consent.svelte`); without an answer, or after a refusal, it counts visits and stores nothing. It records no screens and creates no profiles. It removes query strings, ad click identifiers and the unlisted game address before sending. Nothing is sent from a local copy, or when the visitor turns on Do Not Track or Global Privacy Control.
 
 The build reads `PUBLIC_POSTHOG_PROJECT_TOKEN`. Set it under Settings → Secrets and variables → Actions → Variables. Without it, analytics stays off. In the PostHog project, turn on cookieless mode, or PostHog discards every event, and turn on Discard IP data. Events go through `track` in `src/lib/analytics.ts`. When you add an event or a property, add it to the lists in `src/lib/privacy.ts` and to `content/privacy.md`, or it never leaves the browser.
 

@@ -4,6 +4,7 @@
   import Stage from '#lib/game/Stage.svelte';
   import { track } from '#lib/analytics.ts';
   import { advance, move, newGame, stageProgress, step, total } from '#lib/game/engine.ts';
+  import { release, steer, type Direction } from '#lib/game/keys.ts';
   import ui from '../../../content/game/ui.json';
   import type { PageProps } from './$types';
 
@@ -15,7 +16,7 @@
   let audio: AudioContext | undefined;
   let music: HTMLAudioElement | undefined;
   let board: HTMLDivElement;
-  let direction = 0;
+  let direction: Direction = 0;
   let last = 0;
   let frame = 0;
   const message = $derived(
@@ -113,9 +114,10 @@
 
   function keydown(event: KeyboardEvent) {
     const key = event.key.toLowerCase();
-    if (['arrowleft', 'arrowright', 'a', 'd'].includes(key) && playing) {
+    const modified = event.metaKey || event.ctrlKey || event.altKey;
+    if (steer(key) && playing && !modified) {
       event.preventDefault();
-      direction = key === 'arrowleft' || key === 'a' ? -1 : 1;
+      direction = steer(key);
     } else if ((key === 'p' || key === 'escape') && (playing || game.phase === 'paused')) {
       if (!event.repeat) action();
     } else if (
@@ -155,9 +157,7 @@
 </svelte:head>
 <svelte:window
   onkeydown={keydown}
-  onkeyup={(e) => {
-    if (['arrowleft', 'arrowright', 'a', 'd'].includes(e.key.toLowerCase())) direction = 0;
-  }}
+  onkeyup={(event) => (direction = release(direction, event.key))}
   onblur={pause}
 />
 <svelte:document

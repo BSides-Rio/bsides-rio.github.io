@@ -14,6 +14,7 @@
     <a href="/2026/">2026 ↗</a>
   </nav>
   <div class="legal">
+    <a href="/codigo-de-conduta.html">{ui.conduct}</a>
     <a href="/privacidade.html">{ui.privacy}</a>
     {#if onCookies}
       <button type="button" bind:this={cookies} onclick={onCookies}>{ui.consent.change}</button>
@@ -38,6 +39,7 @@
   nav,
   .legal {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 18px;
   }

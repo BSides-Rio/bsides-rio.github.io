@@ -1,6 +1,12 @@
 import type { CaptureResult } from 'posthog-js';
 import { describe, expect, it } from 'vitest';
-import { analyticsConfig, filterEvent, mayMeasure, redact } from '../src/lib/privacy.ts';
+import {
+  ALLOWED_PROPERTIES,
+  analyticsConfig,
+  filterEvent,
+  mayMeasure,
+  redact,
+} from '../src/lib/privacy.ts';
 
 const game = '123e4567-e89b-42d3-a456-426614174000';
 const event = (name: string, properties: Record<string, unknown> = {}) =>
@@ -18,6 +24,8 @@ describe('redact', () => {
     ['/schedule.html?utm=1', '/schedule.html'],
     [`at run (https://bsides.rio.br/${game}/?a=1 x)`, 'at run (https://bsides.rio.br/[game]/ x)'],
     ['see /a?b here', 'see /a?b here'],
+    ["https://bsides.rio.br/x'y?email=a@b.c", "https://bsides.rio.br/x'y"],
+    ["https://bsides.rio.br/contato.html#it's-me=a@b.c", 'https://bsides.rio.br/contato.html'],
     ['Chrome', 'Chrome'],
     ['what? a / b #1', 'what? a / b #1'],
     [game, game],
@@ -61,41 +69,67 @@ describe('filterEvent', () => {
 
   it('redacts addresses at any depth', () => {
     const address = `/${game}/`;
-    expect(sent({ $current_url: address, $list: [{ file: address }], $none: null, $on: true })).toEqual({
+    expect(
+      sent({ $current_url: address, link_url: [{ file: address }], title: null, $is_identified: true }),
+    ).toEqual({
       $current_url: '/[game]/',
-      $list: [{ file: '/[game]/' }],
-      $none: null,
-      $on: true,
+      link_url: [{ file: '/[game]/' }],
+      title: null,
+      $is_identified: true,
     });
   });
 
-  it('keeps what cookieless counting needs and our own properties', () => {
-    const kept = {
-      token: 'phc',
-      distinct_id: '$posthog_cookieless',
-      title: 'Agenda',
-      utm_source: 'instagram',
-      utm_medium: 'social',
-      utm_campaign: 'cfp',
-      link_url: 'https://example.com/',
-      tone: 'amber',
-      sponsor_name: 'ACME',
-      sponsor_tier: 'Ouro',
-      level: 1,
-      score: 2,
-      recovered: 3,
-      lives: 0,
-      $raw_user_agent: 'UA',
-      $host: 'bsides.rio.br',
-      $timezone: 'America/Sao_Paulo',
-      $cookieless_mode: true,
-      $initialization_time: 't',
-      $session_id: 's',
-      $window_id: 'w',
-      $sessions: 1,
-      $initial: 1,
-    };
-    expect(sent(kept)).toEqual(kept);
+  it('sends exactly the listed properties', () => {
+    const everything = Object.fromEntries(ALLOWED_PROPERTIES.map((property) => [property, 1]));
+    expect(sent({ ...everything, $unlisted: 1, unlisted: 1 })).toEqual(everything);
+    expect([...ALLOWED_PROPERTIES].sort()).toEqual(
+      [
+        'token',
+        'distinct_id',
+        'title',
+        'utm_source',
+        'utm_medium',
+        'utm_campaign',
+        'link_url',
+        'tone',
+        'sponsor_name',
+        'sponsor_tier',
+        'level',
+        'score',
+        'recovered',
+        'lives',
+        '$os',
+        '$os_version',
+        '$browser',
+        '$browser_version',
+        '$device_type',
+        '$raw_user_agent',
+        '$timezone',
+        '$current_url',
+        '$host',
+        '$pathname',
+        '$lib',
+        '$lib_version',
+        '$insert_id',
+        '$time',
+        '$cookieless_mode',
+        '$device_id',
+        '$session_id',
+        '$window_id',
+        '$is_identified',
+        '$process_person_profile',
+        '$prev_pageview_pathname',
+        '$prev_pageview_duration',
+        '$prev_pageview_last_scroll',
+        '$prev_pageview_last_scroll_percentage',
+        '$prev_pageview_max_scroll',
+        '$prev_pageview_max_scroll_percentage',
+        '$prev_pageview_last_content',
+        '$prev_pageview_last_content_percentage',
+        '$prev_pageview_max_content',
+        '$prev_pageview_max_content_percentage',
+      ].sort(),
+    );
   });
 
   it.each([
@@ -106,6 +140,13 @@ describe('filterEvent', () => {
     'utm_content',
     'utm_term',
     'anything_new',
+    '$anything_new',
+    '$pageview_id',
+    '$prev_pageview_id',
+    '$last_posthog_reset',
+    '$fbc',
+    '$set',
+    '$set_once',
     '$referrer',
     '$referring_domain',
     '$initial_referrer',
@@ -136,16 +177,13 @@ it('measures only on the published site and only without an objection', () => {
   expect(mayMeasure('localhost', visitor(null))).toBe(false);
 });
 
-it('keeps every tracking feature off and cookies off until the visitor accepts', () => {
+it('keeps every tracking feature off, never uses cookies and stores nothing until the visitor accepts', () => {
   expect(analyticsConfig).toEqual({
     api_host: 'https://us.i.posthog.com',
     cookieless_mode: 'on_reject',
     opt_out_capturing_by_default: true,
     opt_out_persistence_by_default: true,
-    cross_subdomain_cookie: false,
-    secure_cookie: true,
-    cookie_expiration: 180,
-    persistence: 'cookie',
+    persistence: 'localStorage',
     person_profiles: 'never',
     respect_dnt: true,
     autocapture: false,
@@ -160,6 +198,7 @@ it('keeps every tracking feature off and cookies off until the visitor accepts',
     disable_external_dependency_loading: true,
     advanced_disable_flags: true,
     save_referrer: false,
+    save_campaign_params: false,
     before_send: filterEvent,
   });
 });

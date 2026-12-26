@@ -9,7 +9,6 @@ background_path, foreground_path, output_directory = sys.argv[1:4]
 preview_directory = sys.argv[4] if len(sys.argv) > 4 else None
 os.makedirs(output_directory, exist_ok=True)
 
-# Outlines and crops use the coordinate space of src/lib/art.ts.
 ART_WIDTH, ART_HEIGHT = 1129, 1600
 SCALE = 2
 WIDTH, HEIGHT = ART_WIDTH * SCALE, ART_HEIGHT * SCALE

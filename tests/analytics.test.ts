@@ -99,9 +99,34 @@ it('asks about cookies only where visits are measured', () => {
   expect(analytics.asksConsent('token')).toBe(false);
 });
 
-it('loads nothing without a token or away from the published site', async () => {
+it('sends only the three campaign tags of the address, read by us', async () => {
+  vi.stubGlobal('location', {
+    hostname: 'bsides.rio.br',
+    origin: 'https://bsides.rio.br',
+    pathname: '/',
+    search: '?utm_source=instagram&utm_medium=&utm_campaign=cfp&fbclid=click-id&utm_term=x&email=a@b.c',
+  });
+  await analytics.start('token', async () => client);
+  await analytics.pageview();
+  expect(client.capture).toHaveBeenCalledExactlyOnceWith('$pageview', {
+    $current_url: 'https://bsides.rio.br/',
+    $pathname: '/',
+    title: document.title,
+    utm_source: 'instagram',
+    utm_medium: '',
+    utm_campaign: 'cfp',
+  });
+});
+
+it('loads nothing without a token or away from the published site, and forgets a visitor it may no longer measure', async () => {
   const load = vi.fn(async () => client);
+  localStorage.setItem('ph_phc_x_posthog', '{}');
+  localStorage.setItem('__ph_opt_in_out_phc_x', '1');
+  localStorage.setItem('consent', 'granted');
+  sessionStorage.setItem('ph_phc_x_window_id', 'w');
   await analytics.start('', load);
+  expect(Object.keys(localStorage)).toEqual(['consent']);
+  expect(sessionStorage.getItem('ph_phc_x_window_id')).toBeNull();
   vi.stubGlobal('location', { hostname: 'localhost' });
   await analytics.start('token', load);
   await analytics.track('game_started');
@@ -162,6 +187,7 @@ it('measures clicks on sponsors and buttons', async () => {
     mount(Sticker, { target, props: { name: 'Comunidade', url } }),
     mount(Sticker, { target, props: { name: 'Sem link' } }),
     mount(NeonLink, { target, props: { href: url, children } }),
+    mount(NeonLink, { target, props: { href: '/schedule.html', tone: 'amber', children } }),
   ];
   target.addEventListener('click', (event) => event.preventDefault());
   for (const element of target.querySelectorAll<HTMLElement>('.sticker, .neon-link')) element.click();
@@ -169,7 +195,11 @@ it('measures clicks on sponsors and buttons', async () => {
     ['sponsor_link_clicked', { sponsor_name: 'ACME', sponsor_tier: 'Ouro', link_url: url }],
     ['sponsor_link_clicked', { sponsor_name: 'Comunidade', sponsor_tier: undefined, link_url: url }],
     ['cta_link_clicked', { link_url: url, tone: 'green' }],
+    ['cta_link_clicked', { link_url: '/schedule.html', tone: 'amber' }],
   ]);
+  const [outside, inside] = target.querySelectorAll<HTMLAnchorElement>('.neon-link');
+  expect([outside.target, outside.rel]).toEqual(['_blank', 'noopener noreferrer']);
+  expect([inside.target, inside.rel]).toEqual(['', '']);
   for (const component of mounted) await unmount(component);
   vi.doUnmock('../src/lib/analytics.ts');
 });

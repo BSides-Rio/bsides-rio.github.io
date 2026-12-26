@@ -7,7 +7,6 @@ export function pauseOffscreen(node: HTMLElement) {
   return { destroy: () => observer.disconnect() };
 }
 
-/** Attachment that runs `reveal` once, when the element first enters the screen. */
 export const onceVisible = (reveal: () => void) => (node: Element) => {
   if (typeof IntersectionObserver === 'undefined') return reveal();
   const observer = new IntersectionObserver((entries) => {

@@ -13,7 +13,6 @@ const EVENTS = [
   'game_won',
   'game_lost',
 ];
-/** The only properties without a `$` that may leave: ours, and the campaign tags of the link that brought the visitor. */
 const OWN_PROPERTIES = [
   'token',
   'distinct_id',
@@ -30,24 +29,43 @@ const OWN_PROPERTIES = [
   'recovered',
   'lives',
 ];
-/** Client defaults that counting visits does not need. Cookieless ingestion needs `$raw_user_agent`, `$host` and `$timezone`. */
-const UNNEEDED = [
-  '$referrer',
-  '$referring_domain',
-  '$browser_language',
-  '$browser_language_prefix',
-  '$timezone_offset',
-  '$screen_height',
-  '$screen_width',
-  '$viewport_height',
-  '$viewport_width',
+const CLIENT_PROPERTIES = [
+  '$os',
+  '$os_version',
+  '$browser',
+  '$browser_version',
+  '$device_type',
+  '$raw_user_agent',
+  '$timezone',
+  '$current_url',
+  '$host',
+  '$pathname',
+  '$lib',
+  '$lib_version',
+  '$insert_id',
+  '$time',
+  '$cookieless_mode',
+  '$device_id',
+  '$session_id',
+  '$window_id',
+  '$is_identified',
+  '$process_person_profile',
+  '$prev_pageview_pathname',
+  '$prev_pageview_duration',
+  '$prev_pageview_last_scroll',
+  '$prev_pageview_last_scroll_percentage',
+  '$prev_pageview_max_scroll',
+  '$prev_pageview_max_scroll_percentage',
+  '$prev_pageview_last_content',
+  '$prev_pageview_last_content_percentage',
+  '$prev_pageview_max_content',
+  '$prev_pageview_max_content_percentage',
 ];
-/** With the cookie, the client repeats where the visit and the visitor first came from, ad identifiers included. */
-const UNNEEDED_FAMILIES = ['$session_entry_', '$initial_'];
+export const ALLOWED_PROPERTIES = [...OWN_PROPERTIES, ...CLIENT_PROPERTIES];
+const ALLOWED = new Set(ALLOWED_PROPERTIES);
 const gameAddress = /\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi;
-const siteAddress = /(bsides\.rio\.br[^\s?#"']*|^\/[^\s?#"']*)[?#][^\s"']*/g;
+const siteAddress = /(bsides\.rio\.br[^\s?#]*|^\/[^\s?#]*)[?#]\S*/g;
 
-/** Hides the unlisted game address and drops query strings and fragments. */
 export const redact = (text: string) => text.replace(siteAddress, '$1').replace(gameAddress, '/[game]');
 
 function redactDeep(value: unknown): unknown {
@@ -58,16 +76,10 @@ function redactDeep(value: unknown): unknown {
   return value;
 }
 
-const mayLeave = (property: string) =>
-  property.startsWith('$')
-    ? !UNNEEDED.includes(property) && !UNNEEDED_FAMILIES.some((family) => property.startsWith(family))
-    : OWN_PROPERTIES.includes(property);
-
-/** Last stop before the network: unknown events and properties never leave the browser. */
 export function filterEvent(event: CaptureResult | null): CaptureResult | null {
   if (!event || !EVENTS.includes(event.event)) return null;
   const properties = Object.entries(event.properties)
-    .filter(([property]) => mayLeave(property))
+    .filter(([property]) => ALLOWED.has(property))
     .map(([property, value]) => [property, redactDeep(value)]);
   return {
     uuid: event.uuid,
@@ -82,10 +94,7 @@ export const analyticsConfig = {
   cookieless_mode: 'on_reject',
   opt_out_capturing_by_default: true,
   opt_out_persistence_by_default: true,
-  cross_subdomain_cookie: false,
-  secure_cookie: true,
-  cookie_expiration: 180,
-  persistence: 'cookie',
+  persistence: 'localStorage',
   person_profiles: 'never',
   respect_dnt: true,
   autocapture: false,
@@ -100,11 +109,11 @@ export const analyticsConfig = {
   disable_external_dependency_loading: true,
   advanced_disable_flags: true,
   save_referrer: false,
+  save_campaign_params: false,
   before_send: filterEvent,
 } satisfies Partial<PostHogConfig>;
 
 type Visitor = Pick<Navigator, 'doNotTrack'> & { globalPrivacyControl?: boolean };
 
-/** Only the published site measures visits, and only for visitors who did not object. */
 export const mayMeasure = (host: string, visitor: Visitor) =>
   host === SITE_HOST && visitor.doNotTrack !== '1' && visitor.globalPrivacyControl !== true;

@@ -9,7 +9,12 @@ import * as game from '../src/routes/[game=uuid]/+page.ts';
 import ui from '../content/ui.json';
 
 const state = vi.hoisted(() => ({
-  page: { url: new URL('https://bsides.rio.br/contato.html'), params: {} as Record<string, string> },
+  page: {
+    url: new URL('https://bsides.rio.br/contato.html'),
+    params: {} as Record<string, string>,
+    route: { id: '/[slug]' },
+    data: {} as { title?: string; summary?: string },
+  },
   navigate: undefined as undefined | ((navigation: { complete: Promise<void> }) => unknown),
   arrived: undefined as undefined | (() => void),
   pageview: vi.fn(),
@@ -43,6 +48,8 @@ beforeEach(() => {
     },
   );
   state.page.params = {};
+  state.page.route.id = '/[slug]';
+  state.page.data = {};
   state.asks = false;
   localStorage.clear();
   vi.clearAllMocks();
@@ -81,9 +88,36 @@ describe('Layout', () => {
     expect(meta('og:image:alt')).toBe(ui.credit);
   });
 
+  it('tells search engines the address and the summary of each page, except the hidden ones', () => {
+    const head = (selector: string) => document.head.querySelector(selector);
+    state.page.data = { title: 'Contato', summary: 'Fale com a gente.' };
+    layout();
+    expect(head('link[rel=canonical]')?.getAttribute('href')).toBe('https://bsides.rio.br/contato.html');
+    expect(head('meta[property="og:url"]')?.getAttribute('content')).toBe(
+      'https://bsides.rio.br/contato.html',
+    );
+    expect(head('meta[property="og:title"]')?.getAttribute('content')).toBe('Contato');
+    expect(head('meta[name=description]')?.getAttribute('content')).toBe('Fale com a gente.');
+    expect(head('meta[property="og:description"]')?.getAttribute('content')).toBe('Fale com a gente.');
+  });
+
+  it('falls back to the site description and hides the dead menu button on the page without scripts', () => {
+    state.page.route.id = '/404.html';
+    layout();
+    expect(document.head.querySelector('meta[name=description]')?.getAttribute('content')).toBe(
+      ui.description,
+    );
+    expect(document.head.querySelector('link[rel=canonical]')).toBeNull();
+    expect(target.querySelector('#mobile-menu-btn, #mobile-menu')).toBeNull();
+    expect(target.querySelectorAll('header nav a')).toHaveLength(ui.navigation.length);
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    target.click();
+  });
+
   it('renders the game without the site chrome', () => {
     state.page.params = { game: '58d18099-6a47-418f-8ba2-cb2da6994365' };
     layout();
+    expect(document.head.querySelector('link[rel=canonical]')).toBeNull();
     expect(target.querySelector('header')).toBeNull();
     expect(target.querySelector('footer')).toBeNull();
     expect(target.querySelector('main')?.textContent).toBe('Test');
@@ -109,12 +143,14 @@ describe('Layout', () => {
     state.asks = true;
     layout();
     expect(target.querySelectorAll('.consent')).toHaveLength(1);
+    expect(target.querySelector('.skip + .consent')).not.toBeNull();
     expect(document.activeElement).not.toBe(target.querySelector('.consent'));
     target.querySelector<HTMLButtonElement>('.consent button')!.click();
     flushSync();
     expect(state.answer).toHaveBeenCalledExactlyOnceWith('granted');
     expect(target.querySelector('.consent')).toBeNull();
-    expect(document.activeElement).not.toBe(target.querySelector('footer button'));
+    expect(document.activeElement?.id).toBe('content');
+    expect(target.querySelector('.skip + .consent')).toBeNull();
   });
 
   it('lets the visitor change the answer from the footer', () => {

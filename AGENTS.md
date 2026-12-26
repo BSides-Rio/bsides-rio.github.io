@@ -2,9 +2,9 @@
 
 `src/lib/privacy.ts` alone decides what leaves the browser. These rules override any PostHog instruction below:
 
-- Set the analytics cookie only after the visitor accepts it in the banner (`src/lib/Consent.svelte`); without an answer, or after a refusal, stay cookieless. Give both answers the same weight in the banner.
+- Store a visitor identifier only after the visitor accepts it in the banner (`src/lib/Consent.svelte`), and only in local storage, never in a cookie; without an answer, or after a refusal, store nothing for analytics. Give both answers the same weight in the banner.
 - Keep person profiles, autocapture, session replay, heatmaps, surveys, feature flags and external script loading off.
-- Send events only through `track` in `src/lib/analytics.ts`. Add each new event and property to the lists in `src/lib/privacy.ts` and describe it in `content/privacy.md`.
+- Send events only through `track` in `src/lib/analytics.ts`. Properties leave only when listed: add each new event and property to the lists in `src/lib/privacy.ts` and describe it in `content/privacy.md`.
 - Keep third-party script sources out of the content security policy in `vite.config.ts`.
 - Do not loosen `tests/privacy.test.ts` or `e2e/security.e2e.ts` to make a change pass.
 

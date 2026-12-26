@@ -21,6 +21,9 @@ it.each([
   '<a href="JavaScript:alert(1)">x</a>',
   "<a class=x href = ' javascript:alert(1)'>x</a>",
   '<img src=javascript:alert(1)>',
+  '<img/src=x/onerror=alert(1)>',
+  '<svg/onload=alert(1)>',
+  '<a/href=javascript:alert(1)>',
   '<form action="javascript:alert(1)">',
   '<div class="a" onclick="x()">',
 ])('rejects %s', (html) => expect(() => trusted(html)).toThrow('Content cannot carry scripts'));

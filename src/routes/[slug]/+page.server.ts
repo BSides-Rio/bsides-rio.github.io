@@ -1,5 +1,6 @@
 import { error } from '@sveltejs/kit';
 import { readPage } from '#lib/server/content.ts';
+import type { Spot } from '#lib/art.ts';
 import type { PageServerLoadEvent } from './$types';
 
 const sources = import.meta.glob<string>(['../../../content/*.md', '!../../../content/home.md'], {
@@ -10,7 +11,7 @@ const sources = import.meta.glob<string>(['../../../content/*.md', '!../../../co
 
 const pages = Object.values(sources).map((source) =>
   readPage<{
-    art: 'schedule' | 'speakers' | 'contact' | 'conduct';
+    art: Spot;
     summary?: string;
   }>(source),
 );

@@ -5,26 +5,14 @@ import { join } from 'node:path';
 import { gunzipSync } from 'node:zlib';
 
 import ui from '../content/ui.json' with { type: 'json' };
+import { ALLOWED_PROPERTIES } from '../src/lib/privacy.ts';
 
 const SITE = 'https://bsides.rio.br';
-/** Everything the cookie holds: random ids for the browser and the visit, and the first page seen. */
-const cookieContents = [
-  '$capture_rate_limit',
-  '$client_session_props',
-  '$configured_session_timeout_ms',
-  '$device_id',
-  '$initial_person_info',
-  '$last_posthog_reset',
-  '$sesid',
-  '$user_state',
-  'distinct_id',
-];
 const LOCAL = 'http://127.0.0.1:4173';
 const game = readdirSync('build').find((entry) => existsSync(join('build', entry, '__data.json')))!;
 const chunks = 'build/_app/immutable/chunks/';
 const hasToken = readdirSync(chunks).some((file) => /phc_\w{20}/.test(readFileSync(chunks + file, 'utf8')));
 
-/** Serves the local build under the published address and keeps every analytics request inside the test. */
 async function publish(context: BrowserContext) {
   const sent: string[] = [];
   await context.addInitScript(() => Object.defineProperty(navigator, 'webdriver', { get: () => false }));
@@ -78,31 +66,54 @@ test.describe('analytics', () => {
     expect(await stored(page)).not.toMatch(/ph_|posthog|consent/i);
   });
 
-  test('sets a cookie only after the visitor accepts, and removes it when they change their mind', async ({
+  test('remembers the visitor only after they accept, never in a cookie, and forgets them on refusal', async ({
     page,
     context,
   }) => {
     const sent = await publish(context);
     const all = () => sent.join('\n');
-    await page.goto(`${SITE}/?fbclid=click-id`);
+    const keys = () =>
+      page.evaluate(() =>
+        [...Object.keys(localStorage), ...Object.keys(sessionStorage)]
+          .filter((key) => !key.startsWith('sveltekit:'))
+          .map((key) => key.replace(/phc_[A-Za-z0-9]+/, 'TOKEN'))
+          .sort(),
+      );
+    await page.goto(`${SITE}/?fbclid=click-id&email=someone@example.com&utm_source=instagram`);
     await expect.poll(all, { timeout: 15000 }).toContain('"$pathname":"/"');
-    expect(await context.cookies()).toEqual([]);
+    expect(await keys()).toEqual([]);
     await page.getByRole('button', { name: ui.consent.accept }).click();
     await expect(page.locator('.consent')).toHaveCount(0);
-    await expect.poll(() => context.cookies(), { timeout: 15000 }).toHaveLength(1);
-    const [cookie] = await context.cookies();
-    expect(cookie).toMatchObject({ domain: 'bsides.rio.br', secure: true, sameSite: 'Lax' });
-    expect(cookie.expires - Date.now() / 1000).toBeLessThan(181 * 86400);
+    await expect(page.locator('#content')).toBeFocused();
 
     sent.length = 0;
+    await page.evaluate(() =>
+      document.addEventListener('click', (event) => {
+        if (event.target instanceof Element && event.target.closest('.neon-link')) event.preventDefault();
+      }),
+    );
+    await page.locator('.neon-link').first().click();
+    await expect.poll(all, { timeout: 15000 }).toContain('cta_link_clicked');
     await page.locator('footer a[href="/privacidade.html"]').click();
     await expect.poll(all, { timeout: 15000 }).toContain('"$pathname":"/privacidade.html"');
     expect(all()).not.toContain('$posthog_cookieless');
     expect(all()).toMatch(/"\$session_id":"\w/);
-    expect(all()).not.toMatch(/click-id|"\$set|referr|\$session_entry|\$initial_|\$identify|\$opt_in/);
-    const held = decodeURIComponent((await context.cookies())[0].value);
-    expect(cookieContents).toEqual(expect.arrayContaining(Object.keys(JSON.parse(held))));
-    expect(held).not.toContain('click-id');
+    expect(all()).not.toMatch(/click-id|someone@example\.com|referr|\$pageview_id/);
+    expect(await context.cookies()).toEqual([]);
+    expect(await keys()).toEqual([
+      '__ph_opt_in_out_TOKEN',
+      'consent',
+      'ph_TOKEN_posthog',
+      'ph_TOKEN_posthog',
+      'ph_TOKEN_window_id',
+    ]);
+    const held = await page.evaluate(() =>
+      [...Object.entries(localStorage), ...Object.entries(sessionStorage)]
+        .filter(([key]) => key.endsWith('_posthog'))
+        .map(([, value]) => value)
+        .join(),
+    );
+    expect(held).not.toMatch(/\$fbc|"fbclid"|"gclid"|"utm_/);
 
     await page.reload();
     await expect(page.locator('footer button')).toBeVisible();
@@ -112,12 +123,49 @@ test.describe('analytics', () => {
     sent.length = 0;
     await page.getByRole('button', { name: ui.consent.deny }).click();
     await expect(page.locator('footer button')).toBeFocused();
-    await expect.poll(() => context.cookies()).toEqual([]);
     await page.locator('footer a[href="/privacidade.html"]').click();
     await expect.poll(all, { timeout: 15000 }).toContain('"distinct_id":"$posthog_cookieless"');
     const afterRefusal = all().slice(all().indexOf('"distinct_id":"$posthog_cookieless"'));
-    expect(afterRefusal).not.toMatch(/\$session_id":"\w|\$window_id":"\w|\$device_id":"\w/);
-    expect(await stored(page)).not.toMatch(/_posthog|window_id/);
+    expect(afterRefusal).not.toMatch(/\$session_id":"\w|\$window_id":"\w|\$device_id":"\w|pageview_id/);
+    expect(await context.cookies()).toEqual([]);
+    expect(await keys()).toEqual(['__ph_opt_in_out_TOKEN', '__ph_opt_in_out_TOKEN_out_at', 'consent']);
+  });
+
+  test('forgets a visitor who accepted and later turns on Global Privacy Control', async ({ browser }) => {
+    const context = await browser.newContext();
+    const sent = await publish(context);
+    const page = await context.newPage();
+    await page.goto(SITE + '/');
+    await page.getByRole('button', { name: ui.consent.accept }).click();
+    await page.locator('footer a[href="/privacidade.html"]').click();
+    await expect.poll(() => sent.join(), { timeout: 15000 }).toContain('"$pathname":"/privacidade.html"');
+    await context.addInitScript(() =>
+      Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true }),
+    );
+    sent.length = 0;
+    await page.reload({ waitUntil: 'networkidle' });
+    await expect
+      .poll(() => page.evaluate(() => Object.keys(localStorage).filter((key) => key.includes('ph_'))))
+      .toEqual([]);
+    expect(sent).toEqual([]);
+    await expect(page.locator('.consent, footer button')).toHaveCount(0);
+    await context.close();
+  });
+
+  test('sends no property outside the allowed list', async ({ page, context }) => {
+    const sent = await publish(context);
+    await page.goto(`${SITE}/?utm_source=instagram`);
+    await page.getByRole('button', { name: ui.consent.accept }).click();
+    await page.locator('footer a[href="/privacidade.html"]').click();
+    await expect.poll(() => sent.join(), { timeout: 15000 }).toContain('"$pathname":"/privacidade.html"');
+    const properties = new Set<string>();
+    for (const request of sent) {
+      const body = JSON.parse(request.slice(request.indexOf(' ') + 1));
+      for (const event of [body.batch ?? body].flat())
+        for (const property of Object.keys(event.properties)) properties.add(property);
+    }
+    expect(properties.size).toBeGreaterThan(10);
+    expect(ALLOWED_PROPERTIES).toEqual(expect.arrayContaining([...properties]));
   });
 
   test('keeps counting without cookies after the visitor refuses, and does not ask again', async ({
@@ -133,7 +181,7 @@ test.describe('analytics', () => {
     await expect(page.locator('.consent')).toHaveCount(0);
     expect(all()).not.toMatch(/"distinct_id":"(?!\$posthog_cookieless)/);
     expect(await context.cookies()).toEqual([]);
-    expect(await stored(page)).not.toMatch(/_posthog|window_id/);
+    expect(await stored(page)).not.toMatch(/ph_phc|window_id/);
   });
 
   test('shows a small banner that is accessible, fits the screen and hides no control', async ({
@@ -168,7 +216,7 @@ test.describe('analytics', () => {
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
     await page.locator('footer button').click({ timeout: 3000 });
     await page.locator('footer a[href="/privacidade.html"]').click({ timeout: 3000 });
-    await expect(page).toHaveURL(/privacidade/);
+    await expect(page.locator('h1')).toHaveText('Privacidade');
   });
 
   for (const signal of ['doNotTrack', 'globalPrivacyControl'] as const) {

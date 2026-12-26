@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { readPage } from '../src/lib/server/content.ts';
 import { load as loadHome } from '../src/routes/+page.server.ts';
 import { entries } from '../src/routes/[slug]/+page.server.ts';
@@ -47,6 +47,15 @@ describe('Markdown content', () => {
       '/speakers.html',
     ]);
     for (const [, href] of ui.navigation) expect(paths).toContain(href);
+    const listed = [
+      ...readFileSync('static/sitemap.xml', 'utf8').matchAll(
+        /<loc>https:\/\/bsides\.rio\.br([^<]*)<\/loc>/g,
+      ),
+    ];
+    expect(listed.map(([, path]) => path)).toEqual(paths);
+    expect(readFileSync('static/robots.txt', 'utf8')).toContain(
+      'Sitemap: https://bsides.rio.br/sitemap.xml',
+    );
   });
 
   const files = import.meta.glob<string>('../content/*.md', {

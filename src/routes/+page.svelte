@@ -16,7 +16,16 @@
   let { data }: PageProps = $props();
 </script>
 
-<svelte:head><title>{data.title}</title></svelte:head>
+<svelte:head>
+  <title>{data.title}</title>
+  <link
+    rel="preload"
+    href="/fonts/permanent-marker-latin-400-normal.woff2"
+    as="font"
+    type="font/woff2"
+    crossorigin="anonymous"
+  />
+</svelte:head>
 
 <main>
   <section class="hero" {@attach fromAction(parallax, () => ({ sticky: true }))}>

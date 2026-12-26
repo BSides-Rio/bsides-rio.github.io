@@ -6,9 +6,16 @@
     tone = 'green',
     children,
   }: { href: string; tone?: 'green' | 'amber' | 'cyan'; children: Snippet } = $props();
+  const external = $derived(/^https?:/.test(href));
 </script>
 
-<a class="neon-link {tone}" {href} onclick={() => track('cta_link_clicked', { link_url: href, tone })}>
+<a
+  class="neon-link {tone}"
+  {href}
+  target={external ? '_blank' : undefined}
+  rel={external ? 'noopener noreferrer' : undefined}
+  onclick={() => track('cta_link_clicked', { link_url: href, tone })}
+>
   {@render children()}
 </a>
 

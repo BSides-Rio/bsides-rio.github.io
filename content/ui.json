@@ -11,10 +11,11 @@
   "logo": "BSidesRJ Logo",
   "menu": "Menu principal",
   "privacy": "Privacidade",
+  "conduct": "Código de Conduta",
   "consent": {
     "title": "Cookies",
-    "text": "Contamos as visitas sem cookies. Se você aceitar, um cookie nos mostra quando você volta.",
-    "kept": "Só a sua escolha e o recorde do jogo ficam guardados no navegador de qualquer jeito.",
+    "text": "Contamos as visitas sem identificar você. Se aceitar, um identificador guardado no seu navegador, como um cookie, nos mostra quando você volta.",
+    "kept": "A sua resposta e o recorde do jogo ficam guardados no navegador de qualquer jeito.",
     "accept": "Aceitar",
     "deny": "Negar",
     "more": "Saiba mais",

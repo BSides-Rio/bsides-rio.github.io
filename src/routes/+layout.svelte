@@ -17,6 +17,10 @@
   let canAsk = $state(false);
   let asking = $state<'first' | 'again' | false>(false);
   let bannerHeight = $state(0);
+  let content = $state<HTMLElement>();
+  const missing = $derived(page.route?.id === '/404.html');
+  const listed = $derived(!page.params?.game && !missing);
+  const address = $derived('https://bsides.rio.br' + page.url.pathname);
   onMount(() => {
     canAsk = asksConsent();
     if (canAsk && !readChoice()) asking = 'first';
@@ -26,6 +30,7 @@
     asking = false;
     void answer(choice);
     if (reopened) footer?.focusCookies();
+    else content?.focus();
   }
   afterNavigate(() => {
     header?.close();
@@ -43,7 +48,13 @@
 </script>
 
 <svelte:head>
-  <meta name="description" content={ui.description} />
+  <meta name="description" content={page.data?.summary ?? ui.description} />
+  {#if listed}
+    <link rel="canonical" href={address} />
+    <meta property="og:url" content={address} />
+    <meta property="og:title" content={page.data?.title} />
+    <meta property="og:description" content={page.data?.summary ?? ui.description} />
+  {/if}
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="BSides Rio de Janeiro" />
   <meta property="og:image" content="https://bsides.rio.br/images/hekate/og.jpg" />
@@ -56,14 +67,13 @@
 {#if page.params?.game}
   {@render children()}
 {:else}
-  <!-- Room under the footer, so the banner never covers a control the visitor can scroll to. -->
   <div class="site" style:padding-bottom={asking ? `${bannerHeight + 32}px` : undefined}>
     <a class="skip" href="#content">{ui.skipToContent}</a>
-    <Header bind:this={header} current={page.url.pathname} />
-    <div class="grow" id="content">
+    {#if asking}<Consent onchoose={choose} focused={asking === 'again'} bind:height={bannerHeight} />{/if}
+    <Header bind:this={header} current={page.url.pathname} scripted={!missing} />
+    <div class="grow" id="content" tabindex="-1" bind:this={content}>
       {@render children()}
     </div>
     <Footer bind:this={footer} onCookies={canAsk ? () => (asking = 'again') : undefined} />
-    {#if asking}<Consent onchoose={choose} focused={asking === 'again'} bind:height={bannerHeight} />{/if}
   </div>
 {/if}

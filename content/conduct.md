@@ -10,7 +10,7 @@ summary: >-
 
 É um conjunto de regras para orientar condutas e atividades de um grupo de pessoas, de acordo com seus princípios e objetivos. Essas regras devem ser cumpridas e levadas a sério por toda a comunidade.
 
-Estamos abertas a sugestões e críticas construtivas quando relevantes.
+Recebemos sugestões e críticas construtivas quando relevantes.
 
 ## Nossa comunidade
 
@@ -19,7 +19,7 @@ Queremos manter um ambiente seguro e acolhedor, independentemente de:
 - Gênero, identidade de gênero ou expressão de gênero;
 - Orientação sexual;
 - Restrições físicas;
-- Aparência física, incluindo, mas não limitada, ao tamanho do corpo;
+- Aparência física, incluindo, mas não se limitando a, o tamanho do corpo;
 - Etnia;
 - Idade;
 - Religião ou ausência de religião;
@@ -77,7 +77,7 @@ Essas atitudes não são aceitáveis. Se você não concorda com estas regras, c
 
 - Publicações e mensagens fora deste Código de Conduta serão removidas;
 - Você pode receber timeout ou banimento em espaços online e eventos, conforme o comportamento;
-- Se sofrer abuso, assédio, discriminação ou desconforto, fale com a moderação;
+- Se sofrer abuso, assédio, discriminação ou desconforto, fale com a moderação pelo e-mail [contato@bsides.rio.br](mailto:contato@bsides.rio.br);
 - Se a pessoa reportada estiver na moderação, procure outra pessoa moderadora;
 - Pontos não abordados ou ambíguos serão tratados junto à moderação.
 

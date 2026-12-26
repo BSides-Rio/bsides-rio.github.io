@@ -1,8 +1,8 @@
 <script lang="ts">
   import ui from '../../content/ui.json';
-  let { current = '' }: { current?: string } = $props();
+  let { current = '', scripted = true }: { current?: string; scripted?: boolean } = $props();
   let open = $state(false);
-  let button: HTMLButtonElement;
+  let button = $state<HTMLButtonElement>();
   export function close() {
     open = false;
   }
@@ -10,14 +10,14 @@
   function escape(event: KeyboardEvent) {
     if (open && event.key === 'Escape') {
       close();
-      button.focus();
+      button?.focus();
     }
   }
 </script>
 
 <svelte:window
   onkeydown={escape}
-  onclick={(event) => event.target instanceof Node && !button.contains(event.target) && close()}
+  onclick={(event) => event.target instanceof Node && !button?.contains(event.target) && close()}
   onresize={() => {
     if (innerWidth > 860) close();
   }}
@@ -34,31 +34,31 @@
     <img src="/images/logo-rio.webp" alt={ui.logo} width="300" height="134" />
   </a>
   <nav aria-label={ui.menu}>{@render links()}</nav>
-  <button
-    type="button"
-    id="mobile-menu-btn"
-    bind:this={button}
-    aria-label="Menu"
-    aria-controls="mobile-menu"
-    aria-expanded={open}
-    onclick={() => (open = !open)}
-  >
-    <svg
-      width="26"
-      height="26"
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-      stroke-width="2"
-      stroke-linecap="round"
+  {#if scripted}<button
+      type="button"
+      id="mobile-menu-btn"
+      bind:this={button}
+      aria-label="Menu"
+      aria-controls="mobile-menu"
+      aria-expanded={open}
+      onclick={() => (open = !open)}
     >
-      <path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" />
-    </svg>
-  </button>
+      <svg
+        width="26"
+        height="26"
+        fill="none"
+        stroke="currentColor"
+        viewBox="0 0 24 24"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M4 6h16" /><path d="M4 12h16" /><path d="M4 18h16" />
+      </svg>
+    </button>{/if}
 </header>
-<nav id="mobile-menu" class={{ open }} inert={!open} aria-label={ui.menu}>
-  {@render links()}
-</nav>
+{#if scripted}<nav id="mobile-menu" class={{ open }} inert={!open} aria-label={ui.menu}>
+    {@render links()}
+  </nav>{/if}
 
 <style lang="scss">
   .site-header {

@@ -4,7 +4,13 @@
   "vitest": {
     "configFile": "vitest.config.ts"
   },
-  "mutate": ["src/params.ts", "src/lib/*.ts", "src/lib/server/*.ts", "src/lib/game/engine.ts"],
+  "mutate": [
+    "src/params.ts",
+    "src/lib/*.ts",
+    "src/lib/server/*.ts",
+    "src/lib/game/engine.ts",
+    "src/lib/game/keys.ts"
+  ],
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "progress"],
   "thresholds": {

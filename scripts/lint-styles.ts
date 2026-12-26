@@ -3,7 +3,6 @@ import stylelint from 'stylelint';
 
 const styleBlock = /(<style\b[^>]*>)([\s\S]*?)<\/style>/;
 
-// Blank lines stand in for the markup above the block, so reported line numbers match the component.
 function sassOf(component: string): string {
   const match = styleBlock.exec(component);
   if (!match) return '';

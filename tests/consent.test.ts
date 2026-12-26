@@ -2,10 +2,9 @@ import { flushSync, mount, unmount } from 'svelte';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import Consent from '../src/lib/Consent.svelte';
 import Footer from '../src/lib/Footer.svelte';
-import { forgetVisit, readChoice, saveChoice } from '../src/lib/consent.ts';
+import { forgetVisitor, readChoice, saveChoice } from '../src/lib/consent.ts';
 import ui from '../content/ui.json';
 
-/** jsdom has no ResizeObserver, which the banner uses to report its height. */
 const observer = class {
   observe() {}
   unobserve() {}
@@ -51,20 +50,27 @@ describe('the saved choice', () => {
   });
 });
 
-it('forgets the tab markers of an accepted visit and nothing else', () => {
+it('forgets the visitor in every storage and keeps what is not ours to erase', () => {
   sessionStorage.clear();
   sessionStorage.setItem('ph_phc_x_window_id', 'w');
-  sessionStorage.setItem('ph_phc_x_primary_window_exists', 'true');
   sessionStorage.setItem('sveltekit:snapshot', '{}');
   sessionStorage.setItem('graph_ph_', '1');
-  forgetVisit();
+  localStorage.setItem('ph_phc_x_posthog', '{}');
+  localStorage.setItem('__ph_opt_in_out_phc_x', '0');
+  localStorage.setItem('consent', 'denied');
+  forgetVisitor();
   expect(Object.keys(sessionStorage).sort()).toEqual(['graph_ph_', 'sveltekit:snapshot']);
+  expect(Object.keys(localStorage).sort()).toEqual(['__ph_opt_in_out_phc_x', 'consent']);
+  forgetVisitor('__ph_');
+  expect(Object.keys(localStorage)).toEqual(['consent']);
   const blocked = new Proxy({} as Storage, {
     ownKeys: () => {
       throw new Error('blocked');
     },
   });
-  expect(() => forgetVisit(blocked)).not.toThrow();
+  sessionStorage.setItem('ph_after', '1');
+  expect(() => forgetVisitor('ph_', [blocked, sessionStorage])).not.toThrow();
+  expect(sessionStorage.getItem('ph_after')).toBeNull();
 });
 
 describe('Consent', () => {
@@ -112,6 +118,10 @@ describe('Footer', () => {
     mounted = mount(Footer, { target });
     flushSync();
     expect(target.querySelector('footer button')).toBeNull();
+    expect([...target.querySelectorAll('.legal a')].map((link) => link.getAttribute('href'))).toEqual([
+      '/codigo-de-conduta.html',
+      '/privacidade.html',
+    ]);
     expect((mounted as { focusCookies(): void }).focusCookies()).toBeUndefined();
   });
 
