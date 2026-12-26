@@ -9,10 +9,9 @@ export default defineConfig({
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
   retries: process.env.CI ? 1 : 0,
-  reporter: 'list',
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   use: {
     baseURL: productionPreview,
-    // The full browser, not the headless shell: analytics treats the shell as a bot and sends nothing.
     channel: systemChromium ? undefined : 'chromium',
     launchOptions: { executablePath: systemChromium },
   },
