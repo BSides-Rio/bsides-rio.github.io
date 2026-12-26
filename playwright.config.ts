@@ -12,6 +12,8 @@ export default defineConfig({
   reporter: 'list',
   use: {
     baseURL: productionPreview,
+    // The full browser, not the headless shell: analytics treats the shell as a bot and sends nothing.
+    channel: systemChromium ? undefined : 'chromium',
     launchOptions: { executablePath: systemChromium },
   },
   webServer: {
