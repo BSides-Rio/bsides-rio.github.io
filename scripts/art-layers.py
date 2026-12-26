@@ -13,6 +13,7 @@ ART_WIDTH, ART_HEIGHT = 1129, 1600
 SCALE = 2
 WIDTH, HEIGHT = ART_WIDTH * SCALE, ART_HEIGHT * SCALE
 EXPORTS = {'': ART_WIDTH, '-640': 640}
+AVIF_QUALITY = {'': 45, '-640': 50}
 OPEN_GRAPH_CROP = (0, 372, 1129, 965)
 
 OUTLINES = {
@@ -89,7 +90,7 @@ def export(job):
     name, suffix, width = job
     size = (width, round(ART_HEIGHT * width / ART_WIDTH))
     layer = layers[name].resize(size, Image.LANCZOS)
-    layer.save(f'{output_directory}/{name}{suffix}.avif', quality=60, speed=4)
+    layer.save(f'{output_directory}/{name}{suffix}.avif', quality=AVIF_QUALITY[suffix], speed=2)
     layer.save(f'{output_directory}/{name}{suffix}.webp', quality=70, alpha_quality=60, method=6)
 
 
