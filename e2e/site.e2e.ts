@@ -8,6 +8,7 @@ const pages = [
   ['/speakers.html', 'Palestrantes'],
   ['/contato.html', 'Contato'],
   ['/codigo-de-conduta.html', 'Código de Conduta'],
+  ['/privacidade.html', 'Privacidade'],
   ['/404.html', 'Sinal perdido'],
 ] as const;
 
@@ -52,8 +53,9 @@ for (const [path, heading] of pages) {
 test('allows inline scripts only by hash in the content security policy', async ({ page }) => {
   await page.goto('/');
   const policy = await page.locator('meta[http-equiv="content-security-policy"]').getAttribute('content');
-  expect(policy).toContain("default-src 'self'");
-  expect(policy).toContain("object-src 'none'");
+  expect(policy).toContain("default-src 'none'");
+  expect(policy).toContain("require-trusted-types-for 'script'");
+  expect(policy).toMatch(/connect-src 'self' https:\/\/us\.i\.posthog\.com(;|$)/);
   expect(policy).toMatch(/script-src 'self' 'sha256-[^']+'(;|$)/);
 });
 

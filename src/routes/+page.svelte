@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { trusted } from '#lib/trusted.ts';
+  import { fromAction } from 'svelte/attachments';
   import { parallax } from '#lib/parallax.ts';
   import { pauseOffscreen } from '#lib/visibility.ts';
   import { eventDateInWords } from '#lib/event.ts';
@@ -17,8 +19,8 @@
 <svelte:head><title>{data.title}</title></svelte:head>
 
 <main>
-  <section class="hero" use:parallax={{ sticky: true }}>
-    <div class="stage" use:pauseOffscreen>
+  <section class="hero" {@attach fromAction(parallax, () => ({ sticky: true }))}>
+    <div class="stage" {@attach fromAction(pauseOffscreen)}>
       <div class="frame">
         <Scene
           priority
@@ -65,7 +67,7 @@
   <section class="news">
     <div>
       <Kicker>BSides Rio // 2027</Kicker>
-      {@html data.html}
+      {@html trusted(data.html)}
       <div class="links">
         {#each data.links ?? [] as link (link.url)}
           <NeonLink href={link.url}>{link.label}</NeonLink>
@@ -129,7 +131,7 @@
     color: var(--paper);
     text-shadow:
       3px 4px 0 var(--ink),
-      0 0 30px #000000aa;
+      0 0 30px #000a;
   }
   h1 span {
     color: var(--neon);

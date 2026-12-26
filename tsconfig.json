@@ -1,6 +1,6 @@
 {
   "extends": "$app/tsconfig",
-  "include": ["src", "scripts", "tests", "*.config.ts"],
+  "include": ["src", "scripts", "tests", "e2e", "*.config.ts"],
   "compilerOptions": {
     "strict": true,
     "resolveJsonModule": true,

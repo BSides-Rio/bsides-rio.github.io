@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { parallax } from './parallax.ts';
   import { pauseOffscreen } from './visibility.ts';
   import Scene from './Scene.svelte';
@@ -15,8 +16,8 @@
   class="art-panel"
   style:aspect-ratio={ratio}
   style:--tilt="{tilt}deg"
-  use:parallax
-  use:pauseOffscreen
+  {@attach fromAction(parallax)}
+  {@attach fromAction(pauseOffscreen)}
 >
   <Scene from={focus} {label} />
 </figure>

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
+  import { track } from './analytics.ts';
   let {
     href,
     tone = 'green',
@@ -7,7 +8,9 @@
   }: { href: string; tone?: 'green' | 'amber' | 'cyan'; children: Snippet } = $props();
 </script>
 
-<a class="neon-link {tone}" {href}>{@render children()}</a>
+<a class="neon-link {tone}" {href} onclick={() => track('cta_link_clicked', { link_url: href, tone })}>
+  {@render children()}
+</a>
 
 <style lang="scss">
   .neon-link {

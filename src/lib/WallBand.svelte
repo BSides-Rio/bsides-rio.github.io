@@ -1,11 +1,12 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { pauseOffscreen } from './visibility.ts';
   let { rows }: { rows: string[] } = $props();
 </script>
 
-<div class="wall" aria-hidden="true" use:pauseOffscreen>
+<div class="wall" aria-hidden="true" {@attach fromAction(pauseOffscreen)}>
   {#each rows as row, i (row)}
-    <div class="row" class:reverse={i % 2 === 1}>
+    <div class={['row', { reverse: i % 2 === 1 }]}>
       <div class="track">
         {#each [0, 1] as copy (copy)}<span>{row.split(' ').join(' → ')} → </span>{/each}
       </div>

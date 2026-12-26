@@ -8,9 +8,9 @@
   "coverageAnalysis": "perTest",
   "reporters": ["clear-text", "progress"],
   "thresholds": {
-    "high": 98,
-    "low": 95,
-    "break": 95
+    "high": 99,
+    "low": 98,
+    "break": 98
   },
   "tempDirName": ".stryker-tmp",
   "ignorePatterns": ["build", "coverage", "scripts/*.py", ".impeccable", ".github"],

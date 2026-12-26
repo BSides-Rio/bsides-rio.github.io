@@ -2,6 +2,7 @@
   import { onDestroy } from 'svelte';
   import { place, spots } from './art.ts';
   import Terminal from './Terminal.svelte';
+  import { track } from './analytics.ts';
 
   let {
     catLabel,
@@ -28,6 +29,7 @@
     clearTimeout(timer);
     if (++taps === TAPS_TO_OPEN) {
       dialog.showModal();
+      track('secret_cat_found');
       taps = 0;
     }
     timer = setTimeout(() => (taps = 0), TAP_STREAK_TIMEOUT_MS);
@@ -51,7 +53,7 @@
     <h2 id="secret-title">{title}</h2>
     <p>{text}</p>
     <code>{'BSIDESRJ{h4ck1n4g3m_g3r4_h4ck1n4g3m}'}</code>
-    <form method="dialog"><button class="close">{closeLabel}</button></form>
+    <form method="dialog"><button type="submit" class="close">{closeLabel}</button></form>
   </Terminal>
 </dialog>
 

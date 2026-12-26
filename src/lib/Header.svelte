@@ -35,6 +35,7 @@
   </a>
   <nav aria-label={ui.menu}>{@render links()}</nav>
   <button
+    type="button"
     id="mobile-menu-btn"
     bind:this={button}
     aria-label="Menu"
@@ -55,7 +56,7 @@
     </svg>
   </button>
 </header>
-<nav id="mobile-menu" class:open inert={!open} aria-label={ui.menu}>
+<nav id="mobile-menu" class={{ open }} inert={!open} aria-label={ui.menu}>
   {@render links()}
 </nav>
 

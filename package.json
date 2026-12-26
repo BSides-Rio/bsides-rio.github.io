@@ -15,40 +15,57 @@
     "game:url": "node --experimental-strip-types scripts/game-url.ts",
     "mutation": "TEST=true stryker run",
     "e2e": "playwright test",
-    "lint": "prettier --check src content tests e2e scripts \"*.{ts,js,json}\" && eslint ."
+    "test:ux": "playwright test ux.e2e.ts",
+    "test:ui": "playwright test ui.e2e.ts",
+    "lint": "npm run lint:format && npm run lint:ts && npm run lint:sass",
+    "lint:format": "prettier --check src content tests e2e scripts \"*.{ts,js,json}\" .stylelintrc.json .htmlvalidate.json",
+    "lint:ts": "eslint . --max-warnings 0",
+    "lint:sass": "node --experimental-strip-types scripts/lint-styles.ts",
+    "lint:html": "html-validate \"build/*.html\" \"build/*-*-*-*-*/*.html\""
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
     "@playwright/test": "^1.66.1",
     "@stryker-mutator/core": "^10.2.0",
     "@stryker-mutator/vitest-runner": "^10.2.0",
-    "@sveltejs/adapter-static": "^4.0.1",
-    "@sveltejs/kit": "^3.5.3",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/adapter-static": "^4.0.2",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "@types/html-minifier-terser": "^7.0.2",
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-svelte": "^3.24.1",
-    "globals": "^17.15.0",
-    "html-minifier-terser": "^7.2.0",
+    "globals": "^17.15.1",
+    "html-minifier-terser": "^8.0.0",
+    "html-validate": "^11.30.0",
+    "jiti": "^2.7.0",
     "jsdom": "^31.3.0",
     "lightningcss": "^1.33.0",
-    "marked": "^18.4.2",
+    "marked": "^18.4.4",
     "prettier": "^3.10.3",
     "prettier-plugin-svelte": "^4.2.0",
-    "sass": "^2.1.0",
-    "svelte": "^5.61.1",
-    "svelte-check": "^4.8.1",
-    "typescript": "^7.1.2",
-    "typescript-eslint": "^8.76.0",
-    "vite": "^8.4.4",
+    "sass": "^2.3.0",
+    "stylelint": "^18.3.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.77.0",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2",
     "yaml": "^2.9.1"
   },
   "overrides": {
     "minimatch": "^11.0.19",
-    "qs": "^6.17.2"
+    "qs": "^6.17.2",
+    "vite": {
+      "sass": "$sass"
+    }
+  },
+  "dependencies": {
+    "posthog-js": "^1.467.13"
   }
 }

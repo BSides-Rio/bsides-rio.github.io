@@ -42,6 +42,7 @@ describe('Markdown content', () => {
       '/',
       '/codigo-de-conduta.html',
       '/contato.html',
+      '/privacidade.html',
       '/schedule.html',
       '/speakers.html',
     ]);
@@ -63,8 +64,8 @@ describe('Markdown content', () => {
     }
     if (page.permalink !== '/') expect(Object.keys(spots)).toContain(page.art);
     for (const layer of layers) {
-      for (const size of ['', '-640'])
-        expect(existsSync('static/images/hekate/' + layer.name + size + '.webp')).toBe(true);
+      for (const file of ['.avif', '-640.avif', '.webp', '-640.webp'])
+        expect(existsSync('static/images/hekate/' + layer.name + file)).toBe(true);
     }
   });
 });

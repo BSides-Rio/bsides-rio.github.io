@@ -117,6 +117,7 @@ it('resets stale taps and opens the cat secret only after three quick taps', () 
 describe('Backers', () => {
   it('shows every backer with its logo, or its name while the art is missing', () => {
     component = mount(Backers, { target, props: backers });
+    flushSync();
     const items = backers.groups.flatMap(
       (group) => group.items as { name: string; logo?: string; tier?: string }[],
     );

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { trusted } from '#lib/trusted.ts';
   import { onMount } from 'svelte';
   import Stage from '#lib/game/Stage.svelte';
+  import { track } from '#lib/analytics.ts';
   import { advance, move, newGame, stageProgress, step, total } from '#lib/game/engine.ts';
   import ui from '../../../content/game/ui.json';
   import type { PageProps } from './$types';
@@ -56,6 +58,7 @@
     const lives = game.lives;
     const shielded = game.shielded;
     const score = game.score;
+    const phase = game.phase;
     if (direction) move(game, game.player + direction * dt * 255);
     step(game, dt);
     if (game.score !== score) {
@@ -66,6 +69,18 @@
           localStorage.setItem(recordKey, String(best));
         } catch {}
       }
+    }
+    if (game.phase !== phase) {
+      const outcome = (
+        { cleared: 'game_stage_cleared', won: 'game_won', lost: 'game_lost' } as Record<string, string>
+      )[game.phase];
+      if (outcome)
+        track(outcome, {
+          level: game.level + 1,
+          score: game.score,
+          recovered: game.recovered,
+          lives: game.lives,
+        });
     }
     if (shielded && !game.shielded) tone(840, 0.18);
     if (game.lives < lives) tone(93, 0.28);
@@ -80,7 +95,9 @@
     if (!message && !playing) return;
     cancelAnimationFrame(frame);
     direction = 0;
+    const starting = game.phase === 'intro' || game.phase === 'won' || game.phase === 'lost';
     advance(game);
+    if (starting) track('game_started');
     syncMusic();
     tone(game.phase === 'kick' ? 120 : 420, 0.2);
     if (game.phase === 'playing' || game.phase === 'kick') {
@@ -159,7 +176,7 @@
         {#if game.phase === 'won'}{ui.funds}
           {game.recovered}/{total} · {ui.score}
           {game.score}{:else if game.phase === 'cleared'}{ui.stages[game.level]} · {ui.funds}
-          {game.recovered}/{total}{:else}{@html chapter}{/if}
+          {game.recovered}/{total}{:else}{@html trusted(chapter)}{/if}
       </div>
       <ul>
         <li><span class="coin">$</span>{ui.coin}</li>
@@ -174,6 +191,7 @@
       <header>
         <div><b>0{game.level + 1}</b> {ui.stages[game.level]}</div>
         <button
+          type="button"
           aria-label={ui.sound}
           aria-pressed={sound}
           onclick={() => {
@@ -184,7 +202,12 @@
         >
           {sound ? '♫' : '×♫'}
         </button>
-        <button aria-label={ui.pause} disabled={!playing && game.phase !== 'paused'} onclick={action}>
+        <button
+          type="button"
+          aria-label={ui.pause}
+          disabled={!playing && game.phase !== 'paused'}
+          onclick={action}
+        >
           {game.phase === 'paused' ? '▶' : 'Ⅱ'}
         </button>
       </header>
@@ -199,11 +222,13 @@
       >
         <Stage {game} />
         <div class="hud">
-          <span aria-label={ui.lives} class="hearts">
+          <span role="img" aria-label="{ui.lives}: {game.lives}" class="hearts">
             {'♥'.repeat(game.lives)}<i>{'♥'.repeat(3 - game.lives)}</i>
           </span>
           <span>{ui.funds} <b>{game.recovered}/{total}</b></span>
-          <strong aria-label={ui.score}>{String(game.score).padStart(5, '0')}</strong>
+          <strong role="img" aria-label="{ui.score}: {game.score}">
+            {String(game.score).padStart(5, '0')}
+          </strong>
           <div
             class="progress"
             role="progressbar"
@@ -214,27 +239,28 @@
           </div>
         </div>
         {#if message}
-          <div class="panel" class:finish={game.phase === 'ready'} aria-live="polite">
+          <div class={['panel', { finish: game.phase === 'ready' }]} aria-live="polite">
             <h2>{message[0]}</h2>
-            {#if game.phase === 'intro'}<div class="brief">{@html chapter}</div>{/if}
+            {#if game.phase === 'intro'}<div class="brief">{@html trusted(chapter)}</div>{/if}
             {#if game.phase === 'lost' || game.phase === 'won'}<strong>★ {ui.best} {best}</strong>{/if}
             {#if game.phase === 'cleared'}
-              <p>{@html data.chapters[game.level + 1]}</p>
+              <p>{@html trusted(data.chapters[game.level + 1])}</p>
               <div class="tip">{ui.tips[game.level]}</div>
             {:else if game.phase === 'paused'}
-              <p>{@html chapter}</p>
+              <p>{@html trusted(chapter)}</p>
             {:else}
               <p>{message[1].replace('{total}', String(total))}</p>
             {/if}
-            <button class="action" onclick={action}>▶ &nbsp;{message[2]}</button>
+            <button type="button" class="action" onclick={action}>▶ &nbsp;{message[2]}</button>
           </div>
         {/if}
-        <div class="hint" class:protected={playing && game.shielded}>
+        <div class={['hint', { protected: playing && game.shielded }]}>
           {playing && game.shielded ? ui.protected : ui.controls}
         </div>
       </div>
       <footer>
         <button
+          type="button"
           aria-label="←"
           onpointerdown={() => (direction = -1)}
           onpointerup={() => (direction = 0)}
@@ -245,9 +271,10 @@
           ◀
         </button>
         <div>
-          {#each ui.stages as _, i (i)}<span class:active={game.level >= i}></span>{/each}
+          {#each ui.stages as _, i (i)}<span class={{ active: game.level >= i }}></span>{/each}
         </div>
         <button
+          type="button"
           aria-label="→"
           onpointerdown={() => (direction = 1)}
           onpointerup={() => (direction = 0)}
@@ -374,7 +401,9 @@
     clip-path: polygon(0 0, 50% 10%, 100% 0, 100% 100%, 50% 90%, 0 100%);
   }
   .record {
-    font: 800 16px Orbitron;
+    font:
+      800 16px Orbitron,
+      monospace;
     color: #fbc749;
     letter-spacing: 1px;
   }
@@ -472,7 +501,9 @@
   }
   .hearts {
     color: var(--red);
-    font: bold 21px Arial;
+    font:
+      bold 21px Arial,
+      sans-serif;
     letter-spacing: 2px;
   }
   .hearts i {
@@ -480,7 +511,9 @@
     font-style: normal;
   }
   .hud strong {
-    font: 800 1em Orbitron;
+    font:
+      800 1em Orbitron,
+      monospace;
     color: #ffdc4a;
   }
   .hud b {
@@ -508,20 +541,24 @@
     top: 37%;
   }
   h2 {
-    font: 400 clamp(27px, 3vw, 42px)/1.1 Anton;
+    font:
+      400 clamp(27px, 3vw, 42px) / 1.1 Anton,
+      sans-serif;
     text-transform: uppercase;
     margin: 0;
     color: #fff4ce;
   }
   .panel p {
     margin: 12px auto 18px;
-    font: bold clamp(14px, 1.2vw, 17px)/1.4 Arial;
+    font:
+      bold clamp(14px, 1.2vw, 17px) / 1.4 Arial,
+      sans-serif;
     max-width: 32ch;
   }
   .tip {
     margin: -4px auto 14px;
     color: #63faff;
-    font: bold clamp(13px, 1vw, 15px)/1.3 monospace;
+    font: bold clamp(13px, 1vw, 15px) / 1.3 monospace;
     max-width: 34ch;
   }
   .panel :global(strong) {

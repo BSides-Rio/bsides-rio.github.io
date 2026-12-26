@@ -11,6 +11,11 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  security:
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+      security-events: write
   build:
     runs-on: ubuntu-latest
     steps:
@@ -24,11 +29,11 @@ jobs:
       - run: npm ci
       - name: No known vulnerabilities in dependencies
         run: npm audit --audit-level=low
-      - name: Formatting and lint rules
+      - name: Formatting, TypeScript and Sass lint rules
         run: npm run lint
       - name: Type check
         run: npm run check
-      - name: Unit tests with coverage minimums (92% lines, statements and functions, 72% branches)
+      - name: Unit tests with coverage minimums (set in vitest.config.ts)
         run: npm run coverage
       - name: Restore previous game links
         env:
@@ -42,7 +47,11 @@ jobs:
             test -s game-history.json
           fi
       - run: npm run build
-      - name: End-to-end tests against the production build
+        env:
+          PUBLIC_POSTHOG_PROJECT_TOKEN: ${{ vars.PUBLIC_POSTHOG_PROJECT_TOKEN }}
+      - name: HTML lint rules on the built pages
+        run: npm run lint:html
+      - name: End-to-end, UX and UI tests against the production build
         run: |
           npx playwright install --with-deps chromium
           npm run e2e
@@ -68,10 +77,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Mutation score of at least 95%
+      - name: Mutation score of at least 98%
         run: npm run mutation
   deploy:
-    needs: [build, mutation]
+    needs: [build, mutation, security]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

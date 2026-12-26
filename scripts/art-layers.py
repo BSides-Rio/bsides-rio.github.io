@@ -1,39 +1,38 @@
-import json
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
-artwork_path, output_directory = sys.argv[1], sys.argv[2]
-preview_directory = sys.argv[3] if len(sys.argv) > 3 else None
+background_path, foreground_path, output_directory = sys.argv[1:4]
+preview_directory = sys.argv[4] if len(sys.argv) > 4 else None
 os.makedirs(output_directory, exist_ok=True)
 
-artwork = Image.open(artwork_path).convert('RGB')
-WIDTH, HEIGHT = artwork.size
-pixels = np.asarray(artwork).astype(np.float32) / 255
+# Outlines and crops use the coordinate space of src/lib/art.ts.
+ART_WIDTH, ART_HEIGHT = 1129, 1600
+SCALE = 2
+WIDTH, HEIGHT = ART_WIDTH * SCALE, ART_HEIGHT * SCALE
+EXPORTS = {'': ART_WIDTH, '-640': 640}
+OPEN_GRAPH_CROP = (0, 372, 1129, 965)
 
 OUTLINES = {
-    'hero': [(765,0),(1129,0),(1129,1600),(800,1600),(800,1520),(700,1490),(640,1485),(570,1510),(550,1495),(480,1440),(482,1385),(520,1330),(530,1200),(545,1050),(555,930),(560,840),(572,790),(590,700),(598,665),(615,640),(618,615),(640,585),(690,575),(745,590),(762,575),(762,462),(680,462),(675,370),(722,352),(552,352),(552,300),(600,258),(650,235),(700,238),(765,230)],
     'facade': [(0,0),(280,0),(285,372),(360,372),(360,740),(300,742),(330,800),(328,845),(255,845),(252,900),(238,960),(245,1255),(150,1270),(0,1290)],
-    'street': [(250,555),(420,600),(600,645),(790,700),(790,1600),(0,1600),(0,1100),(250,1100)],
+    'street': [(250,540),(360,574),(674,713),(662,746),(640,772),(604,770),(598,850),(620,890),(612,1040),(700,1022),(1129,1010),(1129,1600),(0,1600),(0,1100),(250,1100)],
 }
-PREVIEW_TINTS = {
-    'street': (0, 160, 255, 90),
-    'facade': (255, 0, 200, 90),
-    'hero': (255, 210, 0, 90),
-}
-SMALL_WIDTH = 640
-PREVIEW_SIZE = (565, 800)
+
+
+def load(path, mode):
+    return Image.open(path).convert(mode).resize((WIDTH, HEIGHT), Image.LANCZOS)
 
 
 def coverage(outline, feather_radius, grow_by):
     mask = Image.new('L', (WIDTH, HEIGHT), 0)
-    ImageDraw.Draw(mask).polygon(outline, fill=255)
+    ImageDraw.Draw(mask).polygon([(x * SCALE, y * SCALE) for x, y in outline], fill=255)
     if grow_by:
-        mask = mask.filter(ImageFilter.MaxFilter(grow_by * 2 + 1))
+        mask = mask.filter(ImageFilter.MaxFilter(grow_by * SCALE * 2 + 1))
     if feather_radius:
-        mask = mask.filter(ImageFilter.GaussianBlur(feather_radius))
+        mask = mask.filter(ImageFilter.GaussianBlur(feather_radius * SCALE))
     return np.asarray(mask).astype(np.float32) / 255
 
 
@@ -68,50 +67,43 @@ def paint_over(hidden):
     return fill_unknown_from_coarser_levels(pixels, visible)
 
 
-def as_image(values, mode=None):
-    return Image.fromarray((np.clip(values, 0, 1) * 255).astype(np.uint8), mode)
+def cut(colors, name):
+    values = np.dstack([colors, coverage(OUTLINES[name], feather_radius=0.75, grow_by=1)])
+    return Image.fromarray((np.clip(values, 0, 1) * 255).astype(np.uint8))
 
 
-soft_edges = {name: coverage(outline, feather_radius=1.5, grow_by=3) for name, outline in OUTLINES.items()}
-hard_edges = {name: coverage(outline, feather_radius=0, grow_by=2) for name, outline in OUTLINES.items()}
-opaque = np.ones((HEIGHT, WIDTH), np.float32)
+background = load(background_path, 'RGB')
+foreground = load(foreground_path, 'RGBA')
+pixels = np.asarray(background).astype(np.float32) / 255
+behind_facade = coverage(OUTLINES['facade'], feather_radius=0, grow_by=2)
+behind_street = np.maximum(behind_facade, coverage(OUTLINES['street'], feather_radius=0, grow_by=2))
 
-in_front_of_sky = np.clip(hard_edges['street'] + hard_edges['facade'] + hard_edges['hero'], 0, 1)
-in_front_of_street = np.clip(hard_edges['facade'] + hard_edges['hero'], 0, 1)
 layers = {
-    'sky': np.dstack([paint_over(in_front_of_sky), opaque]),
-    'street': np.dstack([paint_over(in_front_of_street), soft_edges['street']]),
-    'facade': np.dstack([pixels, soft_edges['facade']]),
-    'hero': np.dstack([pixels, soft_edges['hero']]),
+    'sky': Image.fromarray((np.clip(paint_over(behind_street), 0, 1) * 255).astype(np.uint8)),
+    'street': cut(paint_over(behind_facade), 'street'),
+    'facade': cut(pixels, 'facade'),
+    'hero': foreground,
 }
 
-bounding_boxes = {}
-for name, values in layers.items():
-    layer = as_image(values, 'RGBA')
-    if name == 'sky':
-        layer = layer.convert('RGB')
-    else:
-        bounding_boxes[name] = layer.getchannel('A').point(lambda alpha: 255 if alpha > 3 else 0).getbbox()
-    for width, suffix in ((WIDTH, ''), (SMALL_WIDTH, f'-{SMALL_WIDTH}')):
-        resized = layer if width == WIDTH else layer.resize((width, round(HEIGHT * width / WIDTH)), Image.LANCZOS)
-        resized.save(f'{output_directory}/{name}{suffix}.webp', quality=78 if name == 'sky' else 82, method=6)
 
-artwork.save(f'{output_directory}/hekate.jpg', quality=86, optimize=True, progressive=True)
+def export(job):
+    name, suffix, width = job
+    size = (width, round(ART_HEIGHT * width / ART_WIDTH))
+    layer = layers[name].resize(size, Image.LANCZOS)
+    layer.save(f'{output_directory}/{name}{suffix}.avif', quality=60, speed=4)
+    layer.save(f'{output_directory}/{name}{suffix}.webp', quality=70, alpha_quality=60, method=6)
 
-if preview_directory is None:
-    sys.exit()
 
-tints = Image.new('RGBA', artwork.size, (0, 0, 0, 0))
-pen = ImageDraw.Draw(tints)
-for name, tint in PREVIEW_TINTS.items():
-    pen.polygon(OUTLINES[name], fill=tint, outline=(255, 255, 255, 255))
-outlines_preview = Image.alpha_composite(artwork.convert('RGBA'), tints)
-outlines_preview.convert('RGB').resize(PREVIEW_SIZE).save(f'{preview_directory}/debug.png')
+with ThreadPoolExecutor(4) as pool:
+    list(pool.map(export, [(name, *variant) for name in layers for variant in EXPORTS.items()]))
 
-as_image(layers['sky'][..., :3]).resize(PREVIEW_SIZE).save(f'{preview_directory}/sky.png')
+artwork = Image.alpha_composite(background.convert('RGBA'), foreground).convert('RGB')
+open_graph = artwork.crop([edge * SCALE for edge in OPEN_GRAPH_CROP]).resize((1200, 630), Image.LANCZOS)
+open_graph.save(f'{output_directory}/og.jpg', quality=86, optimize=True, progressive=True)
+artwork.resize((96, 136), Image.LANCZOS).save(f'{output_directory}/backdrop.webp', quality=78, method=6)
 
-street = as_image(layers['street'], 'RGBA')
-magenta = Image.new('RGBA', street.size, (255, 0, 255, 255))
-Image.alpha_composite(magenta, street).convert('RGB').resize(PREVIEW_SIZE).save(f'{preview_directory}/street.png')
-
-print(json.dumps(bounding_boxes))
+if preview_directory:
+    for name, layer in layers.items():
+        magenta = Image.new('RGBA', layer.size, (255, 0, 255, 255))
+        preview = Image.alpha_composite(magenta, layer.convert('RGBA')).convert('RGB')
+        preview.resize((565, 800)).save(f'{preview_directory}/{name}.png')

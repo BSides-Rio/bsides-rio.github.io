@@ -72,7 +72,7 @@
     </g>
   {/if}
   {#each game.drops as drop (drop.id)}
-    <use href={drop.trap ? '#receipt' : '#coin'} x={drop.x} y={drop.y} class:gold={!drop.trap} />
+    <use href={drop.trap ? '#receipt' : '#coin'} x={drop.x} y={drop.y} class={{ gold: !drop.trap }} />
   {/each}
   {#if game.phase === 'kick'}
     <g transform="translate({Math.min(1, game.time * 4) * 115 - Math.max(0, game.time - 0.44) * 200} 249)">

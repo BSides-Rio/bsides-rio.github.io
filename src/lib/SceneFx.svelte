@@ -39,12 +39,12 @@
     background: linear-gradient(#fff0b04d, #ffe08a1f 55%, transparent);
   }
   .beam::after {
-    inset: 0;
+    inset: 0 0 -33.333%;
     background:
       radial-gradient(circle at 20% 30%, #fff7d0 0 0.35%, transparent 0.6%),
       radial-gradient(circle at 70% 60%, #fff7d0 0 0.3%, transparent 0.55%),
       radial-gradient(circle at 45% 80%, #fff7d0 0 0.25%, transparent 0.5%);
-    background-size: 100% 34%;
+    background-size: 100% 25%;
     opacity: 0.8;
   }
   .bulb {
@@ -56,9 +56,9 @@
     background: repeating-linear-gradient(#7dfff21f 0 1.2%, transparent 1.2% 3.4%);
   }
   .holo::after {
-    inset: 0;
-    background: linear-gradient(transparent 40%, #9ffff655 50%, transparent 60%);
-    background-size: 100% 250%;
+    inset: 0 0 50%;
+    background: linear-gradient(transparent, #9ffff655, transparent);
+    transform: translateY(-100%);
   }
   .monitor {
     background:
@@ -120,7 +120,7 @@
     .awning,
     .digits,
     .led {
-      animation: hum 3.4s ease-in-out infinite alternate;
+      animation: hum 3.4s steps(12) infinite alternate;
     }
     .digits {
       animation-duration: 2.2s;
@@ -133,22 +133,22 @@
       animation-duration: 3.1s;
     }
     .beam {
-      animation: hum 5s ease-in-out infinite alternate;
+      animation: hum 5s steps(16) infinite alternate;
     }
     .beam::after {
-      animation: dust 16s linear infinite;
+      animation: dust 8s steps(80) infinite;
     }
     .bulb {
-      animation: hum 2.8s ease-in-out infinite alternate;
+      animation: hum 2.8s steps(12) infinite alternate;
     }
     .holo {
       animation: flicker 9s steps(1) -3s infinite;
     }
     .holo::after {
-      animation: sweep 3.2s linear infinite;
+      animation: sweep 3.2s steps(32) infinite;
     }
     .monitor {
-      animation: hum 1.6s ease-in-out infinite alternate;
+      animation: hum 1.6s steps(8) infinite alternate;
     }
     .eye::after {
       animation: blink 6.5s ease-in-out infinite;
@@ -157,7 +157,7 @@
       animation: pulse 2.4s ease-in-out infinite;
     }
     .ember {
-      animation: hum 1.9s ease-in-out infinite alternate;
+      animation: hum 1.9s steps(8) infinite alternate;
     }
     .ember::before {
       animation: smoke 5.5s ease-out infinite;
@@ -166,10 +166,10 @@
       animation: smoke 5.5s ease-out -2.75s infinite;
     }
     .fireflies::before {
-      animation: twinkle 3.3s ease-in-out infinite alternate;
+      animation: twinkle 3.3s steps(12) infinite alternate;
     }
     .fireflies::after {
-      animation: twinkle 4.1s ease-in-out -2s infinite alternate;
+      animation: twinkle 4.1s steps(12) -2s infinite alternate;
     }
   }
 
@@ -233,19 +233,13 @@
     }
   }
   @keyframes dust {
-    from {
-      background-position: 0 0;
-    }
     to {
-      background-position: 0 -100%;
+      transform: translateY(-25%);
     }
   }
   @keyframes sweep {
-    from {
-      background-position: 0 100%;
-    }
     to {
-      background-position: 0 0;
+      transform: translateY(200%);
     }
   }
   @keyframes blink {

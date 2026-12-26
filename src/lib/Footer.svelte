@@ -8,6 +8,7 @@
     <a href="/2025/">2025 ↗</a>
     <a href="/2026/">2026 ↗</a>
   </nav>
+  <a href="/privacidade.html">{ui.privacy}</a>
   <small>{ui.copyright}</small>
 </footer>
 

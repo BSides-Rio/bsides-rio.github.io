@@ -12,3 +12,7 @@ game-history.json
 reports/
 test-results/
 playwright-report/
+
+# Source artwork: the PSDs exceed the 100 MB file limit of GitHub
+/artes/
+.env

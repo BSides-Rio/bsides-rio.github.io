@@ -12,6 +12,13 @@ export const layers = [
 ] as const;
 export type Layer = (typeof layers)[number]['name'];
 
+export type ImageFormat = 'avif' | 'webp';
+export const SMALL_WIDTH = 640;
+export const layerSource = (name: Layer, format: ImageFormat, suffix = '') =>
+  `/images/hekate/${name}${suffix}.${format}`;
+export const layerSourceSet = (name: Layer, format: ImageFormat) =>
+  `${layerSource(name, format, `-${SMALL_WIDTH}`)} ${SMALL_WIDTH}w, ${layerSource(name, format)} ${ART_WIDTH}w`;
+
 export const spots = {
   schedule: [250, 90, 520, 650],
   speakers: [460, 520, 440, 640],

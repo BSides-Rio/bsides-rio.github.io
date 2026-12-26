@@ -38,7 +38,7 @@
   >
     {#if seconds !== null && seconds > 0}
       {#each ui.units as label, i (label)}
-        <span class:wide={values[i] >= 100}><b>{String(values[i]).padStart(2, '0')}</b>{label}</span>
+        <span class={{ wide: values[i] >= 100 }}><b>{String(values[i]).padStart(2, '0')}</b>{label}</span>
       {/each}
     {:else if seconds !== null}
       <strong class="today">{ui.today}</strong>

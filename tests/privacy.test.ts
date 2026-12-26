@@ -1,0 +1,101 @@
+import type { CaptureResult } from 'posthog-js';
+import { describe, expect, it } from 'vitest';
+import { analyticsConfig, filterEvent, mayMeasure, redact } from '../src/lib/privacy.ts';
+
+const game = '123e4567-e89b-42d3-a456-426614174000';
+const event = (name: string, properties: Record<string, unknown> = {}) =>
+  ({
+    uuid: 'id',
+    event: name,
+    properties,
+    $set: { a: 1 },
+    $set_once: { b: 1 },
+  }) as unknown as CaptureResult;
+
+describe('redact', () => {
+  it.each([
+    [`https://bsides.rio.br/${game}/`, 'https://bsides.rio.br/[game]/'],
+    [`/${game.toUpperCase()}`, '/[game]'],
+    ['https://bsides.rio.br/contato.html?email=a@b.c#x', 'https://bsides.rio.br/contato.html'],
+    ['http://bsides.rio.br/?a=1', 'http://bsides.rio.br/'],
+    ['bsides.rio.br/a#b', 'bsides.rio.br/a'],
+    ['/schedule.html?utm=1', '/schedule.html'],
+    [`at run (https://bsides.rio.br/${game}/?a=1 x)`, 'at run (https://bsides.rio.br/[game]/ x)'],
+    ['see /a?b here', 'see /a?b here'],
+    ['Chrome', 'Chrome'],
+    ['what? a / b #1', 'what? a / b #1'],
+    [game, game],
+  ])('turns %s into %s', (text, expected) => expect(redact(text)).toBe(expected));
+});
+
+describe('filterEvent', () => {
+  it('drops nothing-events and events nobody approved', () => {
+    expect(filterEvent(null)).toBeNull();
+    for (const name of ['$autocapture', '$snapshot', '$identify', '$set', '$$heatmap', 'other'])
+      expect(filterEvent(event(name))).toBeNull();
+  });
+
+  it.each([
+    '$pageview',
+    '$exception',
+    'cta_link_clicked',
+    'sponsor_link_clicked',
+    'secret_cat_found',
+    'game_started',
+    'game_stage_cleared',
+    'game_won',
+    'game_lost',
+  ])('keeps %s', (name) => expect(filterEvent(event(name))?.event).toBe(name));
+
+  it('redacts addresses at any depth and never sends person properties', () => {
+    const address = `/${game}/`;
+    const properties = { url: address, list: [{ file: address }], score: 7, none: null, on: true };
+    expect(filterEvent(event('game_won', properties))).toEqual({
+      uuid: 'id',
+      event: 'game_won',
+      properties: { url: '/[game]/', list: [{ file: '/[game]/' }], score: 7, none: null, on: true },
+    });
+  });
+});
+
+it('measures only on the published site and only without an objection', () => {
+  const visitor = (doNotTrack: string | null, globalPrivacyControl?: boolean) => ({
+    doNotTrack,
+    globalPrivacyControl,
+  });
+  expect(mayMeasure('bsides.rio.br', visitor(null))).toBe(true);
+  expect(mayMeasure('bsides.rio.br', visitor('0', false))).toBe(true);
+  expect(mayMeasure('bsides.rio.br', visitor('1'))).toBe(false);
+  expect(mayMeasure('bsides.rio.br', visitor(null, true))).toBe(false);
+  expect(mayMeasure('localhost', visitor(null))).toBe(false);
+});
+
+it('keeps every tracking feature off', () => {
+  expect(analyticsConfig).toEqual({
+    api_host: 'https://us.i.posthog.com',
+    cookieless_mode: 'always',
+    person_profiles: 'never',
+    respect_dnt: true,
+    autocapture: false,
+    capture_pageview: 'history_change',
+    capture_pageleave: false,
+    capture_heatmaps: false,
+    capture_dead_clicks: false,
+    capture_performance: false,
+    capture_exceptions: false,
+    disable_session_recording: true,
+    disable_surveys: true,
+    disable_external_dependency_loading: true,
+    advanced_disable_flags: true,
+    save_referrer: false,
+    property_denylist: [
+      '$referrer',
+      '$initial_referrer',
+      '$screen_height',
+      '$screen_width',
+      '$viewport_height',
+      '$viewport_width',
+    ],
+    before_send: filterEvent,
+  });
+});

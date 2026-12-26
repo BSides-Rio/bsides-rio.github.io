@@ -1,6 +1,15 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import { WHOLE_ART, ART_HEIGHT, ART_WIDTH, framingProperties, layers, type Rect } from './art.ts';
+  import {
+    WHOLE_ART,
+    ART_HEIGHT,
+    ART_WIDTH,
+    framingProperties,
+    layers,
+    layerSource,
+    layerSourceSet,
+    type Rect,
+  } from './art.ts';
   import SceneFx from './SceneFx.svelte';
 
   let {
@@ -29,31 +38,33 @@
       framingProperties('narrow-from', narrowFrom) +
       framingProperties('narrow-to', narrowTo),
   );
-  const source = (name: string, suffix = '') => `/images/hekate/${name}${suffix}.webp`;
 </script>
 
 <div
   class="scene"
   {style}
-  role={label ? 'img' : undefined}
+  role={label ? (foreground ? 'group' : 'img') : undefined}
   aria-label={label}
   aria-hidden={label ? undefined : 'true'}
 >
   <div class="canvas" style:--art-width={ART_WIDTH} style:--art-height={ART_HEIGHT}>
     {#each layers as layer (layer.name)}
       <div class="layer {layer.name}" style:--depth={layer.depth}>
-        <img
-          src={source(layer.name)}
-          srcset="{source(layer.name, '-640')} 640w, {source(layer.name)} 1129w"
-          {sizes}
-          alt=""
-          width={ART_WIDTH}
-          height={ART_HEIGHT}
-          decoding="async"
-          loading={priority ? 'eager' : 'lazy'}
-          fetchpriority={priority ? 'high' : 'auto'}
-          draggable="false"
-        />
+        <picture>
+          <source type="image/avif" srcset={layerSourceSet(layer.name, 'avif')} {sizes} />
+          <img
+            src={layerSource(layer.name, 'webp')}
+            srcset={layerSourceSet(layer.name, 'webp')}
+            {sizes}
+            alt=""
+            width={ART_WIDTH}
+            height={ART_HEIGHT}
+            decoding="async"
+            loading={priority ? 'eager' : 'lazy'}
+            fetchpriority={priority ? 'high' : 'auto'}
+            draggable="false"
+          />
+        </picture>
         <SceneFx layer={layer.name} />
         {#if layer.name === 'hero'}{@render foreground?.()}{/if}
       </div>
@@ -126,6 +137,9 @@
   }
   .sky {
     scale: 1.09;
+  }
+  picture {
+    display: contents;
   }
   img {
     display: block;

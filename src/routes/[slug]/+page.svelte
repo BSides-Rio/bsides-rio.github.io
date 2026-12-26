@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { trusted } from '#lib/trusted.ts';
   import ui from '../../../content/ui.json';
   import { spots } from '#lib/art.ts';
   import ArtPanel from '#lib/ArtPanel.svelte';
@@ -20,7 +21,7 @@
       <Kicker>BSides Rio // {ui.date.split('-').reverse().join('.')}</Kicker>
       <h1>{data.title}</h1>
       {#if data.summary}<p class="lead">{data.summary}</p>{:else}<div class="body">
-          {@html data.html}
+          {@html trusted(data.html)}
         </div>{/if}
       {#if data.links}
         <div class="section-links">
@@ -31,7 +32,7 @@
       {/if}
     </div>
   </section>
-  {#if data.summary}<article class="prose">{@html data.html}</article>{/if}
+  {#if data.summary}<article class="prose">{@html trusted(data.html)}</article>{/if}
 </main>
 
 <style lang="scss">

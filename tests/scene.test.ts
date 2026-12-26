@@ -98,7 +98,7 @@ describe('Scene', () => {
     });
     flushSync();
     const root = document.querySelector<HTMLElement>('.scene')!;
-    expect(root.getAttribute('role')).toBe('img');
+    expect(root.getAttribute('role')).toBe('group');
     expect(root.style.getPropertyValue('--from-x')).toBe(String(spots.cat[0]));
     expect(root.style.getPropertyValue('--to-width')).toBe(String(spots.contact[2]));
     expect(root.style.getPropertyValue('--narrow-from-width')).toBe(String(spots.cat[2]));
