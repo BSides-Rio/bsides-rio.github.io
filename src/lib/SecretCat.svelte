@@ -52,7 +52,7 @@
   <Terminal status="user ▮ decommissioned">
     <h2 id="secret-title">{title}</h2>
     <p>{text}</p>
-    <code>{'BSIDESRJ{h4ck1n4g3m_g3r4_h4ck1n4g3m}'}</code>
+    <code>{'BSIDESRJ{h4ck1ng_g3r4_h4ck1ng}'}</code>
     <form method="dialog"><button type="submit" class="close">{closeLabel}</button></form>
   </Terminal>
 </dialog>
