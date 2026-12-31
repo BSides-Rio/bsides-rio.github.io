@@ -24,7 +24,7 @@ python3 scripts/art-layers.py artes/BSIDES2027_BG_A.png artes/BSIDES2027_PP_V.pn
 
 SvelteKit renders the Markdown to static HTML. The build needs no Ruby or Jekyll installation. TypeScript components live in `src/lib/`, page templates in `src/routes/`, and global SCSS in `src/styles/`.
 
-Run `npm run check`, then `npm run build` and `npm run preview`. Vite minifies JavaScript and compiled CSS. The last build step minifies HTML, inline scripts, inline styles and archived CSS in `build/`. Svelte hydration markers must remain in the output.
+Run `npm run check`, then `npm run build` and `npm run preview`. Vite minifies JavaScript and compiled CSS. The last build step minifies the archived CSS in `build/`. HTML is published as SvelteKit renders it, so the script hashes in its content security policy stay valid. Svelte hydration markers must remain in the output.
 
 Push to `main` to publish through GitHub Actions. Keep the Pages source set to GitHub Actions.
 
