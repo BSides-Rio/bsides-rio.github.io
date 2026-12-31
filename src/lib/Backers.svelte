@@ -72,6 +72,9 @@
     flex-basis: 100%;
     height: 0;
   }
+  .huge {
+    --w: clamp(300px, 36vw, 460px);
+  }
   .large {
     --w: clamp(240px, 28vw, 360px);
   }
@@ -90,9 +93,13 @@
     margin-inline: auto;
   }
   @media (max-width: 520px) {
-    .large {
-      --w: min(100%, 320px);
+    .huge {
+      --w: min(100%, 350px);
     }
+    .large {
+      --w: min(100%, 300px);
+    }
+    li.huge,
     li.large {
       width: 100%;
       display: grid;

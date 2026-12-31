@@ -167,9 +167,17 @@ test.describe('home', () => {
       'Comunidades apoiadoras',
     ]);
     const sponsors = wall.locator('.group').first();
-    await expect(sponsors.locator('.sticker small')).toHaveText(['Cota Ouro', 'Cota Prata']);
+    await expect(sponsors.locator('.sticker small')).toHaveText([
+      'Cota Diamante',
+      'Cota Ouro',
+      'Cota Ouro',
+      'Cota Prata',
+    ]);
+    const diamond = (await sponsors.getByRole('link', { name: /Veiga de Almeida/ }).boundingBox())!;
     const gold = (await sponsors.getByRole('link', { name: /Vortex/ }).boundingBox())!;
     const silver = (await sponsors.getByRole('link', { name: /BugHunt/ }).boundingBox())!;
+    expect(gold.y).toBeGreaterThan(diamond.y + diamond.height - 20);
+    expect(diamond.width).toBeGreaterThan(gold.width);
     expect(silver.y).toBeGreaterThan(gold.y + gold.height - 20);
     expect(gold.width).toBeGreaterThan(silver.width);
     const links = wall.locator('a.sticker');

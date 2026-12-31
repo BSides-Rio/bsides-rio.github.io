@@ -7,11 +7,25 @@
       "size": "large",
       "items": [
         {
+          "name": "Universidade Veiga de Almeida",
+          "logo": "/images/backers/uva.webp",
+          "tier": "Cota Diamante",
+          "size": "huge",
+          "url": "https://www.uva.br/"
+        },
+        {
           "name": "Vortex",
           "logo": "/images/backers/vortex.webp",
           "tier": "Cota Ouro",
           "size": "large",
           "url": "https://vortex.security/en/"
+        },
+        {
+          "name": "Hakai",
+          "logo": "/images/backers/hakai.webp",
+          "tier": "Cota Ouro",
+          "size": "large",
+          "url": "https://hakaisecurity.io/"
         },
         {
           "name": "BugHunt",
